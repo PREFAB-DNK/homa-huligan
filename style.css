@@ -754,6 +754,10 @@ img { -webkit-user-drag: none; user-select: none; }
 }
 .ball-btn .action-icon { font-size: 23px; }
 .ball-icon { width: 25px; height: 25px; display: block; filter: drop-shadow(0 2px 0 rgba(255,255,255,.4)); }
+.tomato-icon { display: none; font-size: 25px; line-height: 1; filter: drop-shadow(0 2px 0 rgba(255,255,255,.4)); }
+.ball-btn.tomato-mode { background: linear-gradient(180deg, #ffb09b, #e2483d); }
+.ball-btn.tomato-mode .ball-icon { display: none; }
+.ball-btn.tomato-mode .tomato-icon { display: block; }
 .invis-btn {
   position: absolute;
   right: 7px;
@@ -952,7 +956,7 @@ img { -webkit-user-drag: none; user-select: none; }
 .heroes-screen { flex-direction: column; overflow-y: auto; }
 .heroes-grid {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 16px;
   width: 100%;
   max-width: 1040px;
@@ -1331,7 +1335,7 @@ img { -webkit-user-drag: none; user-select: none; }
    ============================================================ */
 @media (max-width: 900px) {
   .levels-grid { grid-template-columns: repeat(2, 1fr); max-width: 700px; }
-  .heroes-grid { grid-template-columns: repeat(2, 1fr); max-width: 680px; }
+  .heroes-grid { grid-template-columns: repeat(3, 1fr); max-width: 900px; }
   .level-card { min-height: 235px; }
   .house-card { width: min(47vw, 390px); }
   .menu-panel { width: min(330px, 40vw); }
@@ -1427,7 +1431,7 @@ img { -webkit-user-drag: none; user-select: none; }
   .ios-tip { display: none; }
   .doodle-3, .doodle-4 { display: none; }
   .levels-grid { grid-template-columns: repeat(4, 1fr); gap: 10px; padding-top: 4px; }
-  .heroes-grid { grid-template-columns: repeat(4, 1fr); gap: 10px; padding-top: 4px; }
+  .heroes-grid { grid-template-columns: repeat(3, 1fr); gap: 10px; padding-top: 4px; }
   .hero-card { min-height: 0; }
   .hero-card .hero-art { height: 94px; }
   .hero-card canvas { width: 96px; height: 98px; }

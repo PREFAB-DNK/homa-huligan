@@ -1,5 +1,5 @@
 /* Хома-хулиган — офлайн-кэш для установленной игры */
-const CACHE = 'homa-huligan-v6';
+const CACHE = 'homa-huligan-v7';
 const ASSETS = [
   './',
   './index.html',

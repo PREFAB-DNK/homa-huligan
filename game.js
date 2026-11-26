@@ -28,6 +28,7 @@
       name: 'Хома',
       tag: 'Классический хулиган',
       badge: '🐹',
+      style: 'classic',
       palette: {
         fur: '#f3a85f', body: '#e98a48', belly: '#ffe8c2',
         cheek: 'rgba(255,139,139,.45)', ear: '#ffb7a5', tail: '#c7743d',
@@ -39,10 +40,12 @@
       name: 'Руми',
       tag: 'Фиолетовый неон',
       badge: '💜',
+      style: 'star',
       palette: {
         fur: '#cbb0ff', body: '#9f7ae8', belly: '#f4e9ff',
         cheek: 'rgba(255,95,210,.35)', ear: '#f0c7ff', tail: '#7a55c9',
-        accent: '#ff5fd2', outfit: '#2b1d40', glow: '#b77cff', streak: '#ff5fd2', star: '#ffd15c'
+        accent: '#ff5fd2', outfit: '#2b1d40', glow: '#b77cff', streak: '#ff5fd2',
+        star: '#ffd15c', foreheadStar: true
       }
     },
     {
@@ -50,10 +53,12 @@
       name: 'Мира',
       tag: 'Розовый огонь',
       badge: '🔥',
+      style: 'star',
       palette: {
         fur: '#ffb09e', body: '#ef6f62', belly: '#ffe8d8',
         cheek: 'rgba(255,90,90,.35)', ear: '#ffc4b5', tail: '#c84e4e',
-        accent: '#ffd15c', outfit: '#4a1f2a', glow: '#ff7a72', streak: '#ffd15c', star: '#ffd15c'
+        accent: '#ffd15c', outfit: '#4a1f2a', glow: '#ff7a72', streak: '#ffd15c',
+        star: '#ffd15c', headband: '#ffd15c'
       }
     },
     {
@@ -61,10 +66,39 @@
       name: 'Зои',
       tag: 'Голубая искра',
       badge: '💙',
+      style: 'star',
       palette: {
         fur: '#8fdcff', body: '#4e9ed8', belly: '#e8f9ff',
         cheek: 'rgba(105,220,255,.35)', ear: '#c0f0ff', tail: '#3f7bb0',
-        accent: '#76ffd4', outfit: '#152f4a', glow: '#65d9ff', streak: '#76ffd4', star: '#fff4d9'
+        accent: '#76ffd4', outfit: '#152f4a', glow: '#65d9ff', streak: '#76ffd4',
+        star: '#fff4d9', headphones: '#76ffd4'
+      }
+    },
+    {
+      id: 'celine',
+      name: 'Селин',
+      tag: 'Тёмная наставница',
+      badge: '🌙',
+      style: 'mentor',
+      palette: {
+        fur: '#c4b4e2', body: '#8d79b5', belly: '#f0e9ff',
+        cheek: 'rgba(190,160,255,.32)', ear: '#e5daff', tail: '#67518a',
+        accent: '#dfe6ff', outfit: '#211a33', glow: '#9a7fc9',
+        streak: '#f1ecff', star: '#dfe6ff', cape: '#2b2142', staff: '#c9b7e8'
+      }
+    },
+    {
+      id: 'bobby',
+      name: 'Бобби',
+      tag: 'Золотой менеджер',
+      badge: '⭐',
+      style: 'manager',
+      palette: {
+        fur: '#ffd27a', body: '#d9a34e', belly: '#fff3cf',
+        cheek: 'rgba(255,175,120,.38)', ear: '#ffe6b0', tail: '#b9823e',
+        accent: '#ffe08a', outfit: '#3a2b2f', glow: '#ffcf5c',
+        streak: '#fff1c7', star: '#fff4d9', shades: '#2a2028',
+        headphones: '#ffe08a', mic: '#fff4d9'
       }
     }
   ];
@@ -298,6 +332,10 @@
           glide(260, 620, t, 0.16, 'sine', 0.18);
           osc(880, t + 0.12, 0.1, 'triangle', 0.1);
           break;
+        case 'splat':
+          noise(t, 0.12, 0.22, 1600);
+          glide(190, 90, t, 0.18, 'triangle', 0.09);
+          break;
         case 'hide':
           glide(420, 180, t, 0.2, 'sine', 0.16);
           break;
@@ -338,6 +376,10 @@
     seeds: [],
     words: [],
     balls: [],
+    tomatoes: [],
+    alina: null,
+    alinaSpawned: false,
+    alinaNextAt: 0,
     hides: [],
     particles: [],
     floats: [],
@@ -740,6 +782,10 @@
     G.particles = [];
     G.floats = [];
     G.balls = [];
+    G.tomatoes = [];
+    G.alina = null;
+    G.alinaSpawned = false;
+    G.alinaNextAt = 8 + Math.random() * 12;
     G.currentWord = null;
     G.wordReturnMode = 'play';
     clearTimeout(G.wordSpeakTimer);
@@ -774,7 +820,8 @@
     $('wordBookModal').classList.remove('show');
     $('btnHide').classList.remove('show', 'hidden-mode');
     $('btnDash').classList.remove('cooling');
-    $('btnBall').classList.remove('cooling');
+    $('btnBall').classList.remove('cooling', 'tomato-mode');
+    $('ballLabel').textContent = 'МЯЧ';
     $('btnInvis').classList.remove('cooling', 'active');
     G.joystick.active = false;
     G.joystick.pointerId = null;
@@ -932,7 +979,8 @@
       speed: 0,
       dash: 0,
       palette: hero.palette,
-      heroId: hero.id
+      heroId: hero.id,
+      heroStyle: hero.style
     });
     c.restore();
   }
@@ -989,6 +1037,8 @@
     G.particles = [];
     G.floats = [];
     G.balls = [];
+    G.tomatoes = [];
+    G.alina = null;
     G.currentWord = null;
     clearTimeout(G.wordSpeakTimer);
     if ('speechSynthesis' in window) window.speechSynthesis.cancel();
@@ -1310,6 +1360,21 @@
     } catch (e) { /* speech is a nice bonus, never block the game */ }
   }
 
+  function speakRussian(text) {
+    if (!text || save.muted || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'ru-RU';
+      utterance.rate = 0.94;
+      utterance.pitch = 1.04;
+      const voices = window.speechSynthesis.getVoices();
+      const russian = voices.find((v) => /^ru([-_]|$)/i.test(v.lang));
+      if (russian) utterance.voice = russian;
+      window.speechSynthesis.speak(utterance);
+    } catch (e) { /* speech is a nice bonus, never block the game */ }
+  }
+
   function collectWord(w) {
     if (!w || w.collected) return;
     w.collected = true;
@@ -1475,6 +1540,10 @@
   function throwBall() {
     const p = G.player;
     if (!p || G.mode !== 'play' || p.hidden || p.ballCd > 0) return;
+    if (G.alina && G.alina.state !== 'flee') {
+      throwTomato();
+      return;
+    }
     let target = null;
     let best = Infinity;
     G.enemies.forEach((e) => {
@@ -1569,6 +1638,168 @@
       }
       return true;
     });
+  }
+
+  function findAlinaSpot() {
+    const p = G.player;
+    const world = G.level.world;
+    for (let i = 0; i < 40; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const d = 170 + Math.random() * 120;
+      const x = clamp(p.x + Math.cos(angle) * d, 90, world.w - 90);
+      const y = clamp(p.y + Math.sin(angle) * d, 90, world.h - 90);
+      if (!circleHitsSolid(x, y, 24) && lineClear(p.x, p.y - 24, x, y - 55, 3)) return { x, y };
+    }
+    return { x: clamp(p.x + 220, 90, world.w - 90), y: clamp(p.y, 90, world.h - 90) };
+  }
+
+  function spawnAlina() {
+    if (G.alina || G.alinaSpawned) return;
+    const spot = findAlinaSpot();
+    G.alinaSpawned = true;
+    G.alina = {
+      x: spot.x,
+      y: spot.y,
+      baseX: spot.x,
+      baseY: spot.y,
+      active: true,
+      state: 'taunt',
+      hits: 0,
+      timer: 28,
+      fleeTimer: 0,
+      fleeDir: 1,
+      hitFlash: 0,
+      hitStun: 0,
+      spawnFlash: 0.9,
+      phase: Math.random() * Math.PI * 2
+    };
+    G.player.ballCd = 0;
+    G.shake = 14;
+    Sound.play('boing');
+    spawnBurst(spot.x, spot.y - 45, ['#c94a2b', '#e2483d', '#ffd15c', '#fff4d9'], 26, 250);
+    showToast('Пришла Алина, хотя её не звали, давай закидаем её помидорами!', 6200);
+    speakRussian('Пришла Алина, хотя её не звали, давай закидаем её помидорами!');
+  }
+
+  function hitAlina(a) {
+    a.hits++;
+    a.hitFlash = 0.35;
+    a.hitStun = 0.45;
+    G.shake = 8;
+    Sound.play('splat');
+    spawnBurst(a.x, a.y - 55, ['#e2483d', '#ff8f7a', '#6fa84d', '#ffd15c'], 18, 210);
+    G.floats.push({ text: 'Ой!', x: a.x, y: a.y - 118, life: 0.9, max: 0.9, color: '#cf3f2f', size: 20 });
+    if (a.hits >= 5) {
+      a.state = 'flee';
+      a.fleeTimer = 2.3;
+      const p = G.player;
+      const dx = a.x - p.x;
+      const dy = a.y - p.y;
+      const d = Math.hypot(dx, dy) || 1;
+      a.fleeDir = { x: dx / d, y: dy / d };
+      showToast('Пятое попадание! Алина убегает!', 2400);
+    } else {
+      showToast('Помидор в Алину! ' + a.hits + ' из 5', 1100);
+    }
+  }
+
+  function throwTomato() {
+    const p = G.player;
+    const a = G.alina;
+    if (!a || a.state === 'flee') return;
+    const dx = a.x - p.x;
+    const dy = (a.y - 55) - p.y;
+    const d = Math.hypot(dx, dy) || 1;
+    G.tomatoes.push({
+      x: p.x + (dx / d) * 28,
+      y: p.y - 28 + (dy / d) * 20,
+      vx: (dx / d) * 560,
+      vy: (dy / d) * 560,
+      radius: 10,
+      rot: 0,
+      life: 1.25
+    });
+    if (G.tomatoes.length > 4) G.tomatoes.shift();
+    p.ballCd = 0.55;
+    Sound.play('throw');
+    spawnBurst(p.x, p.y - 30, ['#e2483d', '#ff8f7a', '#6fa84d'], 7, 100);
+  }
+
+  function updateTomatoes(dt) {
+    G.tomatoes = G.tomatoes.filter((b) => {
+      b.life -= dt;
+      b.rot += dt * 18;
+      if (G.alina && G.alina.state !== 'flee') {
+        const dx = G.alina.x - b.x;
+        const dy = (G.alina.y - 55) - b.y;
+        const d = Math.hypot(dx, dy) || 1;
+        const k = Math.min(1, dt * 5.5);
+        b.vx += ((dx / d) * 560 - b.vx) * k;
+        b.vy += ((dy / d) * 560 - b.vy) * k;
+      }
+      b.x += b.vx * dt;
+      b.y += b.vy * dt;
+      if (b.life <= 0) return false;
+      if (circleHitsSolid(b.x, b.y, b.radius)) {
+        spawnBurst(b.x, b.y - 20, ['#e2483d', '#ff8f7a', '#6fa84d'], 10, 130);
+        return false;
+      }
+      if (G.alina && G.alina.state !== 'flee' && dist(b.x, b.y, G.alina.x, G.alina.y - 55) < 44) {
+        hitAlina(G.alina);
+        spawnBurst(b.x, b.y - 20, ['#e2483d', '#ff8f7a', '#6fa84d'], 12, 150);
+        return false;
+      }
+      return true;
+    });
+  }
+
+  function updateAlina(dt) {
+    if (!G.alina) {
+      if (!G.alinaSpawned && G.doneCount >= 2 && G.levelTime >= G.alinaNextAt) spawnAlina();
+      return;
+    }
+    const a = G.alina;
+    a.hitFlash = Math.max(0, a.hitFlash - dt);
+    a.spawnFlash = Math.max(0, a.spawnFlash - dt);
+    if (a.hitStun > 0) {
+      a.hitStun = Math.max(0, a.hitStun - dt);
+      return;
+    }
+    if (a.state === 'taunt') {
+      a.timer -= dt;
+      const p = G.player;
+      const px = clamp(a.baseX + Math.sin(G.time * 1.6 + a.phase) * 46, 90, G.level.world.w - 90);
+      const py = clamp(a.baseY + Math.cos(G.time * 1.2 + a.phase) * 22, 90, G.level.world.h - 90);
+      if (!circleHitsSolid(px, py, 22) &&
+          dist(p.x, p.y, px, py) < 390 &&
+          lineClear(p.x, p.y - 24, px, py - 55, 3)) {
+        a.x = px;
+        a.y = py;
+      }
+      if (a.timer <= 0) {
+        a.state = 'flee';
+        a.fleeTimer = 2.1;
+        const dx = a.x - p.x;
+        const dy = a.y - p.y;
+        const d = Math.hypot(dx, dy) || 1;
+        a.fleeDir = { x: dx / d, y: dy / d };
+        showToast('Алина убежала, но обещала вернуться...', 2200);
+      }
+      return;
+    }
+    if (a.state === 'flee') {
+      a.fleeTimer -= dt;
+      const nx = a.x + a.fleeDir.x * 190 * dt;
+      const ny = a.y + a.fleeDir.y * 190 * dt;
+      if (!circleHitsSolid(nx, ny, 22)) {
+        a.x = nx;
+        a.y = ny;
+      }
+      if (a.fleeTimer <= 0) {
+        G.alina = null;
+        showToast('Алина убежала! Помидоры победили.', 2200);
+      }
+    }
   }
 
   // ============================================================
@@ -2028,6 +2259,10 @@
         $('btnBall').classList.toggle('cooling', ballOn);
         const ballFrac = ballOn ? 1 - p.ballCd / 1.45 : 1;
         $('ballCooldown').style.transform = 'rotate(' + (ballFrac * 360) + 'deg)';
+        const tomatoOn = !!(G.alina && G.alina.state !== 'flee');
+        $('btnBall').classList.toggle('tomato-mode', tomatoOn);
+        $('ballLabel').textContent = tomatoOn ? 'ТОМАТ' : 'МЯЧ';
+        $('btnBall').setAttribute('aria-label', tomatoOn ? 'Кинуть помидор в Алину' : 'Кинуть мячик');
         const invOn = p.invisTime > 0;
         const invCool = p.invisCd > 0;
         $('btnInvis').classList.toggle('active', invOn);
@@ -2054,6 +2289,8 @@
     updatePlayer(dt);
     if (G.mode !== 'play') return;
     updateBalls(dt);
+    updateTomatoes(dt);
+    updateAlina(dt);
     updateEnemies(dt);
     if (G.mode !== 'play') return;
     G.shake = Math.max(0, G.shake - dt * 26);
@@ -2291,6 +2528,9 @@
     G.enemies.forEach((e) => {
       actors.push({ y: e.y, draw: () => drawEnemy(e) });
     });
+    if (G.alina) {
+      actors.push({ y: G.alina.y, draw: () => Art.drawAlina(ctx, G.alina.x, G.alina.y, G.time, G.alina) });
+    }
     const p = G.player;
     if (p) {
       if (p.hidden && p.hideSpot) {
@@ -2311,7 +2551,8 @@
                 speed: 0,
                 dash: 0,
                 palette: G.hero.palette,
-                heroId: G.hero.id
+                heroId: G.hero.id,
+                heroStyle: G.hero.style
               });
               ctx.restore();
             }
@@ -2331,7 +2572,8 @@
               speed: Math.hypot(p.vx, p.vy),
               dash: p.dash,
               palette: G.hero.palette,
-              heroId: G.hero.id
+              heroId: G.hero.id,
+              heroStyle: G.hero.style
             });
             if (p.invisTime > 0) {
               for (let i = 0; i < 3; i++) {
@@ -2365,6 +2607,8 @@
       ctx.stroke();
       ctx.restore();
     });
+    // flying tomatoes
+    G.tomatoes.forEach((b) => Art.drawTomato(ctx, b.x, b.y, b.rot, 1.05));
     // particles
     Art.drawParticles(ctx, G.particles);
     // floating text
@@ -2604,6 +2848,7 @@
     },
     addCaught: () => { G.caught++; },
     collectAllSeeds: () => { G.seeds.forEach((s) => { s.collected = true; }); updateHUDProgress(); },
+    spawnAlina,
     path: (x1, y1, x2, y2) => findPath(x1, y1, x2, y2),
     teleport: (x, y) => { if (G.player) { G.player.x = x; G.player.y = y; clampCamera(true); } }
   };
