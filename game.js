@@ -1713,14 +1713,14 @@
     G.tomatoes.push({
       x: p.x + (dx / d) * 28,
       y: p.y - 28 + (dy / d) * 20,
-      vx: (dx / d) * 560,
-      vy: (dy / d) * 560,
+      vx: (dx / d) * 650,
+      vy: (dy / d) * 650,
       radius: 10,
       rot: 0,
       life: 1.25
     });
     if (G.tomatoes.length > 4) G.tomatoes.shift();
-    p.ballCd = 0.55;
+    p.ballCd = 0.45;
     Sound.play('throw');
     spawnBurst(p.x, p.y - 30, ['#e2483d', '#ff8f7a', '#6fa84d'], 7, 100);
   }
@@ -1733,20 +1733,23 @@
         const dx = G.alina.x - b.x;
         const dy = (G.alina.y - 55) - b.y;
         const d = Math.hypot(dx, dy) || 1;
-        const k = Math.min(1, dt * 5.5);
-        b.vx += ((dx / d) * 560 - b.vx) * k;
-        b.vy += ((dy / d) * 560 - b.vy) * k;
+        const k = Math.min(1, dt * 8);
+        b.vx += ((dx / d) * 650 - b.vx) * k;
+        b.vy += ((dy / d) * 650 - b.vy) * k;
       }
       b.x += b.vx * dt;
       b.y += b.vy * dt;
       if (b.life <= 0) return false;
+      if (G.alina && G.alina.state !== 'flee') {
+        if (dist(b.x, b.y, G.alina.x, G.alina.y - 55) < 50) {
+          hitAlina(G.alina);
+          spawnBurst(b.x, b.y - 20, ['#e2483d', '#ff8f7a', '#6fa84d'], 12, 150);
+          return false;
+        }
+        return true;
+      }
       if (circleHitsSolid(b.x, b.y, b.radius)) {
         spawnBurst(b.x, b.y - 20, ['#e2483d', '#ff8f7a', '#6fa84d'], 10, 130);
-        return false;
-      }
-      if (G.alina && G.alina.state !== 'flee' && dist(b.x, b.y, G.alina.x, G.alina.y - 55) < 44) {
-        hitAlina(G.alina);
-        spawnBurst(b.x, b.y - 20, ['#e2483d', '#ff8f7a', '#6fa84d'], 12, 150);
         return false;
       }
       return true;
@@ -1763,6 +1766,9 @@
     a.spawnFlash = Math.max(0, a.spawnFlash - dt);
     if (a.hitStun > 0) {
       a.hitStun = Math.max(0, a.hitStun - dt);
+      return;
+    }
+    if (a.spawnFlash > 0) {
       return;
     }
     if (a.state === 'taunt') {
