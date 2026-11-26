@@ -1502,10 +1502,32 @@
     const speed = state.speed || 0;
     const dash = state.dash > 0;
     const t = time;
+    const heroId = state.heroId || 'homa';
+    const pal = Object.assign({
+      fur: '#f3a85f',
+      body: '#e98a48',
+      belly: '#ffe8c2',
+      cheek: 'rgba(255,139,139,.45)',
+      ear: '#ffb7a5',
+      tail: '#c7743d',
+      accent: '#ffd15c',
+      outfit: null,
+      glow: null,
+      streak: null,
+      star: '#ffd15c'
+    }, state.palette || {});
+    const isStar = heroId !== 'homa';
     const bounce = moving ? Math.sin(t * 15) * 2.5 : Math.sin(t * 2.4) * 1.3;
     g.save();
     g.translate(x, y + bounce);
     g.scale(facing, 1);
+    if (pal.glow) {
+      const aura = g.createRadialGradient(0, -42, 8, 0, -42, 78);
+      aura.addColorStop(0, pal.glow + '55');
+      aura.addColorStop(1, pal.glow + '00');
+      g.fillStyle = aura;
+      g.fillRect(-82, -125, 164, 138);
+    }
     shadow(g, 0, 5, 28, 8, 0.22);
     // motion lines
     if (dash) {
@@ -1520,27 +1542,47 @@
     }
     // legs
     const run = moving ? Math.sin(t * 17) : 0;
-    ell(g, -13 + run * 5, -7, 9, 7, '#e98a48', INK, 2.2);
-    ell(g, 12 - run * 5, -7, 9, 7, '#e98a48', INK, 2.2);
+    ell(g, -13 + run * 5, -7, 9, 7, pal.body, INK, 2.2);
+    ell(g, 12 - run * 5, -7, 9, 7, pal.body, INK, 2.2);
     // tail
-    g.beginPath(); g.moveTo(-20, -28); g.quadraticCurveTo(-37, -31, -31, -16); g.strokeStyle = '#c7743d'; g.lineWidth = 5; g.stroke();
+    g.beginPath(); g.moveTo(-20, -28); g.quadraticCurveTo(-37, -31, -31, -16); g.strokeStyle = pal.tail; g.lineWidth = 5; g.stroke();
     // body
-    ell(g, 0, -31, 25, 28, '#f3a85f', INK, 3);
-    ell(g, 3, -28, 16, 19, '#ffe8c2', null);
+    ell(g, 0, -31, 25, 28, pal.fur, INK, 3);
+    ell(g, 3, -28, 16, 19, pal.belly, null);
+    // stage jacket + star for HUNTR/X-inspired heroes
+    if (isStar) {
+      if (pal.outfit) {
+        g.beginPath();
+        g.moveTo(-23, -51);
+        g.lineTo(-9, -43);
+        g.lineTo(0, -50);
+        g.lineTo(9, -43);
+        g.lineTo(23, -51);
+        g.lineTo(21, -39);
+        g.quadraticCurveTo(0, -32, -21, -39);
+        g.closePath();
+        g.fillStyle = pal.outfit;
+        g.fill();
+        g.strokeStyle = INK;
+        g.lineWidth = 2.4;
+        g.stroke();
+      }
+      star(g, 0, -25, 7, pal.star || pal.accent, INK);
+    }
     // arms
-    ell(g, 17, -30, 8, 7, '#e98a48', INK, 2);
-    ell(g, -16, -34, 7, 6, '#e98a48', INK, 2);
+    ell(g, 17, -30, 8, 7, pal.body, INK, 2);
+    ell(g, -16, -34, 7, 6, pal.body, INK, 2);
     // head
     const headY = -62;
-    ell(g, -21, headY - 16, 9, 12, '#e98a48', INK, 2.4);
-    ell(g, 21, headY - 16, 9, 12, '#e98a48', INK, 2.4);
-    ell(g, -21, headY - 16, 4.5, 7, '#ffb7a5', null);
-    ell(g, 21, headY - 16, 4.5, 7, '#ffb7a5', null);
-    ell(g, 0, headY, 27, 25, '#f3a85f', INK, 3);
-    ell(g, 7, headY + 7, 18, 14, '#fff0d3', null);
+    ell(g, -21, headY - 16, 9, 12, pal.body, INK, 2.4);
+    ell(g, 21, headY - 16, 9, 12, pal.body, INK, 2.4);
+    ell(g, -21, headY - 16, 4.5, 7, pal.ear, null);
+    ell(g, 21, headY - 16, 4.5, 7, pal.ear, null);
+    ell(g, 0, headY, 27, 25, pal.fur, INK, 3);
+    ell(g, 7, headY + 7, 18, 14, pal.belly, null);
     // cheeks
-    ell(g, -16, headY + 6, 8, 5, 'rgba(255,139,139,.45)', null);
-    ell(g, 19, headY + 6, 8, 5, 'rgba(255,139,139,.45)', null);
+    ell(g, -16, headY + 6, 8, 5, pal.cheek, null);
+    ell(g, 19, headY + 6, 8, 5, pal.cheek, null);
     // eyes
     const isBlink = blink(t, 0.7);
     if (isBlink) {
@@ -1564,6 +1606,25 @@
     // whiskers
     line(g, 13, headY + 8, 32, headY + 3, 'rgba(70,50,64,.5)', 1.5);
     line(g, 13, headY + 12, 33, headY + 13, 'rgba(70,50,64,.5)', 1.5);
+    // neon streak and star earring
+    if (isStar) {
+      if (pal.streak) {
+        g.strokeStyle = pal.streak;
+        g.lineWidth = 6;
+        g.lineCap = 'round';
+        g.beginPath();
+        g.moveTo(-18, headY - 17);
+        g.quadraticCurveTo(-2, headY - 31, 18, headY - 15);
+        g.stroke();
+        g.strokeStyle = 'rgba(255,255,255,.45)';
+        g.lineWidth = 2;
+        g.beginPath();
+        g.moveTo(-15, headY - 18);
+        g.quadraticCurveTo(-1, headY - 29, 15, headY - 16);
+        g.stroke();
+      }
+      star(g, 27, headY - 2, 5, pal.star || pal.accent, INK);
+    }
     g.restore();
   }
 

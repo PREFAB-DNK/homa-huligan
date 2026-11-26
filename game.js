@@ -20,9 +20,60 @@
   const SAVE_KEY = 'homaHuliganSaveV1';
   const MAX_LEVELS = 4;
   const START_RADIUS = 20;
+  const NPC_SPEED_SCALE = 0.75;
+
+  const HEROES = [
+    {
+      id: 'homa',
+      name: 'Хома',
+      tag: 'Классический хулиган',
+      badge: '🐹',
+      palette: {
+        fur: '#f3a85f', body: '#e98a48', belly: '#ffe8c2',
+        cheek: 'rgba(255,139,139,.45)', ear: '#ffb7a5', tail: '#c7743d',
+        accent: '#ffd15c', outfit: null, glow: null, streak: null, star: '#ffd15c'
+      }
+    },
+    {
+      id: 'rumi',
+      name: 'Руми',
+      tag: 'Фиолетовый неон',
+      badge: '💜',
+      palette: {
+        fur: '#cbb0ff', body: '#9f7ae8', belly: '#f4e9ff',
+        cheek: 'rgba(255,95,210,.35)', ear: '#f0c7ff', tail: '#7a55c9',
+        accent: '#ff5fd2', outfit: '#2b1d40', glow: '#b77cff', streak: '#ff5fd2', star: '#ffd15c'
+      }
+    },
+    {
+      id: 'mira',
+      name: 'Мира',
+      tag: 'Розовый огонь',
+      badge: '🔥',
+      palette: {
+        fur: '#ffb09e', body: '#ef6f62', belly: '#ffe8d8',
+        cheek: 'rgba(255,90,90,.35)', ear: '#ffc4b5', tail: '#c84e4e',
+        accent: '#ffd15c', outfit: '#4a1f2a', glow: '#ff7a72', streak: '#ffd15c', star: '#ffd15c'
+      }
+    },
+    {
+      id: 'zoey',
+      name: 'Зои',
+      tag: 'Голубая искра',
+      badge: '💙',
+      palette: {
+        fur: '#8fdcff', body: '#4e9ed8', belly: '#e8f9ff',
+        cheek: 'rgba(105,220,255,.35)', ear: '#c0f0ff', tail: '#3f7bb0',
+        accent: '#76ffd4', outfit: '#152f4a', glow: '#65d9ff', streak: '#76ffd4', star: '#fff4d9'
+      }
+    }
+  ];
+  function heroById(id) {
+    return HEROES.find((h) => h.id === id) || HEROES[0];
+  }
 
   function defaultSave() {
-    return { stars: {}, unlocked: 1, muted: false, lastLevel: 1, played: false, words: {} };
+    return { stars: {}, unlocked: 1, muted: false, lastLevel: 1, played: false, words: {}, hero: 'homa' };
   }
   function loadSave() {
     try {
@@ -36,6 +87,7 @@
       base.lastLevel = clamp(Number(data.lastLevel) || 1, 1, MAX_LEVELS);
       base.played = !!data.played;
       base.words = data.words && typeof data.words === 'object' ? data.words : {};
+      base.hero = HEROES.some((h) => h.id === data.hero) ? data.hero : 'homa';
       return base;
     } catch (e) {
       return defaultSave();
@@ -280,6 +332,7 @@
     staticCanvas: null,
     solids: [],
     player: null,
+    hero: HEROES[0],
     enemies: [],
     tasks: [],
     seeds: [],
@@ -626,6 +679,7 @@
     const options = opts || {};
     G.levelIndex = index;
     G.level = LEVELS[index];
+    G.hero = heroById(save.hero);
     G.player = {
       x: G.level.spawn.x,
       y: G.level.spawn.y,
@@ -638,6 +692,8 @@
       dashCd: 0,
       dashDir: { x: 1, y: 0 },
       ballCd: 0,
+      invisTime: 0,
+      invisCd: 0,
       hideAnim: 0,
       invuln: 1.4,
       hidden: false,
@@ -655,6 +711,7 @@
     G.hides = G.level.hides.map((h) => ({ ...h }));
     G.enemies = G.level.enemies.map((cfg, i) => ({
       ...cfg,
+      speed: cfg.speed * NPC_SPEED_SCALE,
       id: i,
       x: cfg.x,
       y: cfg.y,
@@ -698,7 +755,7 @@
     G.shake = 0;
     G.levelTime = 0;
     G.lastProgress = 0;
-    G.tutorial = { moved: false, hide: false, task: false, chase: false, vacuum: false };
+    G.tutorial = { moved: false, hide: false, task: false, chase: false, vacuum: false, invis: false };
     G.bannerQueue = [];
     G.bannerTimer = 0;
     G.bannerActive = false;
@@ -718,6 +775,7 @@
     $('btnHide').classList.remove('show', 'hidden-mode');
     $('btnDash').classList.remove('cooling');
     $('btnBall').classList.remove('cooling');
+    $('btnInvis').classList.remove('cooling', 'active');
     G.joystick.active = false;
     G.joystick.pointerId = null;
     resetStickVisual();
@@ -749,7 +807,7 @@
       const extra = (e.sleep || e.activateAfter) ? ' <small>спит</small>' : '';
       return '<span class="enemy-tag">' + (icons[e.type] || '⚠') + ' ' + escapeHtml(e.name) + extra + '</span>';
     }).join('');
-    $('introStartSub').textContent = 'вперёд, за шалостями';
+    $('introStartSub').textContent = G.hero.name + ' · вперёд, за шалостями';
     showScreen('screenIntro');
   }
 
@@ -820,6 +878,9 @@
     const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     $('iosTip').classList.toggle('hidden', !isIos || !!window.navigator.standalone);
     $('levelsStars').textContent = total + '/12';
+    const activeHero = heroById(save.hero);
+    $('btnHeroes').title = 'Выбран герой: ' + activeHero.name;
+    $('btnHeroes').setAttribute('aria-label', 'Выбрать героя. Сейчас выбран ' + activeHero.name);
     updateSoundUI();
   }
 
@@ -849,6 +910,61 @@
     renderLevels();
     updateTitleUI();
     showScreen('screenLevels');
+  }
+
+  function drawHeroPreview(card, hero) {
+    const canvasEl = card.querySelector('canvas');
+    if (!canvasEl) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = 160;
+    const h = 165;
+    canvasEl.width = Math.floor(w * dpr);
+    canvasEl.height = Math.floor(h * dpr);
+    const c = canvasEl.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.clearRect(0, 0, w, h);
+    c.save();
+    c.translate(w / 2, h - 12);
+    c.scale(1.16, 1.16);
+    Art.drawHoma(c, 0, 0, 0.6, {
+      facing: 1,
+      moving: false,
+      speed: 0,
+      dash: 0,
+      palette: hero.palette,
+      heroId: hero.id
+    });
+    c.restore();
+  }
+
+  function renderHeroes() {
+    const grid = $('heroesGrid');
+    grid.innerHTML = HEROES.map((h) =>
+      '<button class="hero-card' + (save.hero === h.id ? ' selected' : '') + '" data-hero="' + h.id + '" style="--hero-glow:' + (h.palette.glow || '#ffe8c2') + '">' +
+      '<span class="hero-art"><canvas aria-hidden="true"></canvas></span>' +
+      '<span class="hero-meta"><span><span class="hero-name">' + escapeHtml(h.name) + '</span><span class="hero-tag">' + escapeHtml(h.tag) + '</span></span><span class="hero-badge">' + h.badge + '</span></span>' +
+      '</button>'
+    ).join('');
+    grid.querySelectorAll('.hero-card').forEach((card) => {
+      const hero = heroById(card.getAttribute('data-hero'));
+      drawHeroPreview(card, hero);
+      card.addEventListener('click', () => {
+        save.hero = hero.id;
+        persist();
+        Sound.play('click');
+        renderHeroes();
+        updateTitleUI();
+      });
+    });
+  }
+
+  function showHeroes() {
+    G.mode = 'menu';
+    Sound.setActive(false);
+    hud.classList.add('hidden');
+    $('catchFlash').classList.remove('show');
+    renderHeroes();
+    showScreen('screenHeroes');
   }
 
   function goHome() {
@@ -916,6 +1032,7 @@
   function resetProgress() {
     if (!window.confirm('Точно сбросить все звёзды и открытые уровни?')) return;
     const fresh = defaultSave();
+    fresh.hero = save.hero || 'homa';
     Object.keys(save).forEach((k) => delete save[k]);
     Object.assign(save, fresh);
     persist();
@@ -992,7 +1109,7 @@
           '<span class="result-word-sound">🔊</span></button>'
         ).join('') + '</div>'
       : '<div class="result-words-empty">📖 Карточки слов ещё не собраны — поищи голубые карточки с «A»!</div>';
-    $('resultArt').textContent = stars === 3 ? '🏆' : (lvl.id === 4 ? '🏡' : '🐹');
+    $('resultArt').textContent = stars === 3 ? '🏆' : (lvl.id === 4 ? '🏡' : (G.hero ? G.hero.badge : '🐹'));
     $('btnResultNextLabel').textContent = lvl.id === 4 ? 'СМОТРЕТЬ ФИНАЛ' : 'ДАЛЬШЕ';
     const card = document.querySelector('#screenResult .result-card');
     card.classList.remove('reveal');
@@ -1345,6 +1462,16 @@
     spawnBurst(p.x, p.y - 8, ['#fff4d9', '#ffd15c', '#e8dcc7'], 8, 70);
   }
 
+  function activateInvisibility() {
+    const p = G.player;
+    if (!p || G.mode !== 'play' || p.hidden || p.invisCd > 0 || p.invisTime > 0) return;
+    p.invisTime = 4.5;
+    p.invisCd = 9.5;
+    Sound.play('hide');
+    spawnBurst(p.x, p.y - 38, ['#b77cff', '#7cc7e8', '#fff4d9', '#ffd15c'], 24, 190);
+    showToast('Хома стал невидимым! Можно бегать, прыгать и хулиганить', 2300);
+  }
+
   function throwBall() {
     const p = G.player;
     if (!p || G.mode !== 'play' || p.hidden || p.ballCd > 0) return;
@@ -1448,7 +1575,7 @@
   // Catch / respawn
   // ============================================================
   function catchPlayer(enemy) {
-    if (G.mode !== 'play' || !G.player || G.player.hidden || G.player.invuln > 0) return;
+    if (G.mode !== 'play' || !G.player || G.player.hidden || G.player.invisTime > 0 || G.player.invuln > 0) return;
     G.mode = 'caught';
     G.caught++;
     G.catchTimer = 1.35;
@@ -1518,6 +1645,8 @@
     p.dash = 0;
     p.dashCd = 0;
     p.ballCd = 0;
+    p.invisTime = 0;
+    p.invisCd = 0;
     p.saved = null;
     G.lastSafe = { x: p.x, y: p.y };
     G.enemies.forEach((e) => {
@@ -1583,7 +1712,7 @@
 
   function canSee(e) {
     const p = G.player;
-    if (!p || p.hidden || p.invuln > 0 || e.respawnGrace > 0) return false;
+    if (!p || p.hidden || p.invisTime > 0 || p.invuln > 0 || e.respawnGrace > 0) return false;
     const d = dist(e.x, e.y, p.x, p.y);
     if (d > e.sight) return false;
     if (e.type === 'vacuum') {
@@ -1720,7 +1849,7 @@
         e.respawnGrace = Math.max(0, e.respawnGrace - dt);
         if (seen && e.lastSeen) { e.lastSeen.x = p.x; e.lastSeen.y = p.y; e.lostTime = 0; }
         else e.lostTime += dt;
-        if (p.hidden || p.invuln > 0 || e.chaseTime > 5.2 || e.lostTime > 1.4 || dist(e.x, e.y, p.x, p.y) > e.sight * 2.3) {
+        if (p.hidden || p.invisTime > 0 || p.invuln > 0 || e.chaseTime > 5.2 || e.lostTime > 1.4 || dist(e.x, e.y, p.x, p.y) > e.sight * 2.3) {
           loseChase(e, !!e.lastSeen && !p.hidden);
           return;
         }
@@ -1742,7 +1871,7 @@
 
       if (e.state === 'chase') {
         const d = dist(e.x, e.y, p.x, p.y);
-        if (d < (e.type === 'mom' ? 39 : (e.type === 'cat' ? 37 : 35)) && !p.hidden && p.invuln <= 0 && lineClear(e.x, e.y - 20, p.x, p.y - 20, 4)) {
+        if (d < (e.type === 'mom' ? 39 : (e.type === 'cat' ? 37 : 35)) && !p.hidden && p.invisTime <= 0 && p.invuln <= 0 && lineClear(e.x, e.y - 20, p.x, p.y - 20, 4)) {
           catchPlayer(e);
           return;
         }
@@ -1802,6 +1931,8 @@
     p.invuln = Math.max(0, p.invuln - dt);
     p.dashCd = Math.max(0, p.dashCd - dt);
     p.ballCd = Math.max(0, p.ballCd - dt);
+    p.invisTime = Math.max(0, p.invisTime - dt);
+    p.invisCd = Math.max(0, p.invisCd - dt);
     p.hideCooldown = Math.max(0, p.hideCooldown - dt);
     p.dash = Math.max(0, p.dash - dt);
     if (p.hidden) {
@@ -1862,6 +1993,10 @@
       showCoach('Рядом укрытие! Жми «ПРЯТКИ» и пережди', 3600);
       G.tutorial.hide = true;
     }
+    if (G.level.id === 1 && !G.tutorial.invis && G.levelTime > 13 && !p.hidden && !G.nearHide && !G.coachUntil) {
+      showCoach('Совсем жарко? Нажми 👻 — стань невидимым и беги!', 3800);
+      G.tutorial.invis = true;
+    }
     // exit
     if (G.exitActive) {
       const e = G.level.exit;
@@ -1893,6 +2028,12 @@
         $('btnBall').classList.toggle('cooling', ballOn);
         const ballFrac = ballOn ? 1 - p.ballCd / 1.45 : 1;
         $('ballCooldown').style.transform = 'rotate(' + (ballFrac * 360) + 'deg)';
+        const invOn = p.invisTime > 0;
+        const invCool = p.invisCd > 0;
+        $('btnInvis').classList.toggle('active', invOn);
+        $('btnInvis').classList.toggle('cooling', invCool && !invOn);
+        const invFrac = invCool ? 1 - p.invisCd / 9.5 : 1;
+        $('invisCooldown').style.transform = 'rotate(' + (invFrac * 360) + 'deg)';
       }
       if (G.player && G.player.hidden) {
         $('btnHide').querySelector('.action-text').textContent = 'ВЫЙТИ';
@@ -2068,6 +2209,11 @@
       Sound.unlock();
       throwBall();
     }, { passive: false });
+    $('btnInvis').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      Sound.unlock();
+      activateInvisibility();
+    }, { passive: false });
     $('btnHide').addEventListener('pointerdown', (e) => {
       e.preventDefault();
       Sound.unlock();
@@ -2087,6 +2233,7 @@
       G.keys.add(e.code);
       if (e.code === 'Space') startDash();
       if (e.code === 'KeyF' || e.code === 'KeyQ') throwBall();
+      if (e.code === 'KeyV') activateInvisibility();
       if (e.code === 'KeyE') toggleHide();
       if (e.code === 'Escape' && G.mode === 'play') pauseGame();
       if (e.code === 'Enter' && G.mode === 'intro') beginPlay();
@@ -2162,7 +2309,9 @@
                 facing: p.facing,
                 moving: false,
                 speed: 0,
-                dash: 0
+                dash: 0,
+                palette: G.hero.palette,
+                heroId: G.hero.id
               });
               ctx.restore();
             }
@@ -2172,15 +2321,24 @@
         actors.push({
           y: p.y,
           draw: () => {
-            const alpha = p.invuln > 0 ? (Math.sin(G.time * 25) > 0 ? 0.55 : 1) : 1;
+            let alpha = p.invuln > 0 ? (Math.sin(G.time * 25) > 0 ? 0.55 : 1) : 1;
+            if (p.invisTime > 0) alpha = 0.36 + Math.sin(G.time * 4) * 0.05;
             ctx.save();
             ctx.globalAlpha = alpha;
             Art.drawHoma(ctx, p.x, p.y, G.time, {
               facing: p.facing,
               moving: p.moving,
               speed: Math.hypot(p.vx, p.vy),
-              dash: p.dash
+              dash: p.dash,
+              palette: G.hero.palette,
+              heroId: G.hero.id
             });
+            if (p.invisTime > 0) {
+              for (let i = 0; i < 3; i++) {
+                const a = G.time * 2 + i * (Math.PI * 2 / 3);
+                Art.star(ctx, p.x + Math.cos(a) * 30, p.y - 42 + Math.sin(a) * 16, 3.5, '#e6d7ff', 'rgba(70,50,64,.25)');
+              }
+            }
             ctx.restore();
           }
         });
@@ -2317,6 +2475,8 @@
     });
     $('btnLevels').addEventListener('click', () => { Sound.unlock(); Sound.play('click'); showLevels(); });
     $('btnLevelsBack').addEventListener('click', () => { Sound.play('click'); goHome(); });
+    $('btnHeroes').addEventListener('click', () => { Sound.unlock(); Sound.play('click'); showHeroes(); });
+    $('btnHeroesBack').addEventListener('click', () => { Sound.play('click'); goHome(); });
     $('btnHowTitle').addEventListener('click', () => { Sound.unlock(); openHelp(); });
     $('btnTitleSound').addEventListener('click', toggleMute);
     $('btnSoundTitle').addEventListener('click', toggleMute);

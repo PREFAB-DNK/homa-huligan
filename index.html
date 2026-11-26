@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="Хома-хулиган">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="format-detection" content="telephone=no">
-  <meta name="description" content="Весёлая игра про хомяка-хулигана: устрой бардак, убеги от мамы и кошки, спрячься от робота-пылесоса!">
+  <meta name="description" content="Весёлая игра про хомяка-хулигана: выбери героя в стиле Хантрикс, устрой бардак, стань невидимым, убеги от мамы и кошки и спрячься от робота-пылесоса!">
   <title>Хома-хулиган — Большой бардак</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -77,6 +77,11 @@
         </svg>
         <span class="action-text">МЯЧ</span>
         <span class="cooldown-ring" id="ballCooldown"></span>
+      </button>
+      <button class="action-btn invis-btn" id="btnInvis" aria-label="Стать невидимым">
+        <span class="action-icon">👻</span>
+        <span class="action-text">НЕВИД.</span>
+        <span class="cooldown-ring" id="invisCooldown"></span>
       </button>
       <button class="action-btn dash-btn" id="btnDash" aria-label="Рывок">
         <span class="action-icon">⚡</span>
@@ -171,6 +176,7 @@
             <span class="btn-sub" id="levelsSub">4 уровня</span>
           </button>
           <div class="menu-row">
+            <button class="mini-btn" id="btnHeroes"><span>🎤</span> Герои</button>
             <button class="mini-btn" id="btnHowTitle"><span>?</span> Как играть</button>
             <button class="mini-btn" id="btnSoundTitle"><span id="soundGlyph">♪</span> Звук</button>
           </div>
@@ -182,7 +188,7 @@
       </div>
 
       <footer class="title-footer">
-        <span>4 уровня</span><i>•</i><span>английские слова</span><i>•</i><span>без рекламы</span>
+        <span>4 героя</span><i>•</i><span>4 уровня</span><i>•</i><span>английские слова</span>
       </footer>
       <div class="ios-tip" id="iosTip">📲 На iPhone/iPad: «Поделиться» → «На экран Домой»</div>
     </section>
@@ -199,6 +205,20 @@
       </div>
       <div class="levels-grid" id="levelsGrid"></div>
       <p class="levels-hint">Собирай семечки и не попадайся никому! Чем меньше поймали — тем больше звёзд.</p>
+    </section>
+
+    <!-- Hero selection -->
+    <section class="screen heroes-screen" id="screenHeroes">
+      <div class="screen-head">
+        <button class="round-back" id="btnHeroesBack" aria-label="Назад">←</button>
+        <div>
+          <p class="kicker">Образы в стиле Хантрикс</p>
+          <h2>ГЕРОИ</h2>
+        </div>
+        <div class="head-stars"><span>🎤</span><span>4</span></div>
+      </div>
+      <div class="heroes-grid" id="heroesGrid"></div>
+      <p class="heroes-hint">Выбери, кем хулиганить. Образ не меняет скорость и способности — только настроение!</p>
     </section>
 
     <!-- Intro -->
@@ -299,6 +319,8 @@
         <div class="help-item"><span class="help-emoji">🕹️</span><div><b>Веди пальцем по левой стороне</b><p>Хома побежит за пальцем. На компьютере — стрелки или WASD.</p></div></div>
         <div class="help-item"><span class="help-emoji">⚡</span><div><b>Рывок</b><p>Быстрый бросок вперёд. Нажми, если кто-то догоняет. Потом кнопка немного отдохнёт.</p></div></div>
         <div class="help-item"><span class="help-emoji">⚽</span><div><b>Мячик</b><p>Нажми, чтобы кинуть мячик в Мурку. Она испугается и на время забудет про погоню. В маму кидать нельзя — мячик отскочит.</p></div></div>
+        <div class="help-item"><span class="help-emoji">👻</span><div><b>Невидимка</b><p>Нажми, и Хома станет невидимым на несколько секунд. Он всё это время может бегать, прыгать и хулиганить. Потом кнопка отдохнёт.</p></div></div>
+        <div class="help-item"><span class="help-emoji">🎤</span><div><b>Герои</b><p>В меню «Герои» можно выбрать Хому или неоновый образ в стиле Хантрикс: Руми, Миру или Зои. Выбор сохраняется.</p></div></div>
         <div class="help-item"><span class="help-emoji">👀</span><div><b>Прятки</b><p>В коробку Хома залезает целиком — его никто не видит. Ещё можно спрятаться за диваном, в шкафу, под кроватью или в корзине.</p></div></div>
         <div class="help-item"><span class="help-emoji">✦</span><div><b>Шалости</b><p>Врезайся в предметы с золотыми искорками. Разбросай всё, что можно!</p></div></div>
         <div class="help-item"><span class="help-emoji">🌻</span><div><b>Семечки</b><p>Собери 3 семечка на уровне — получишь дополнительную звезду.</p></div></div>
