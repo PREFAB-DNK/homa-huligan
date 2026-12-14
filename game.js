@@ -18,7 +18,8 @@
   const ctx = canvas.getContext('2d');
   const hud = $('hud');
   const SAVE_KEY = 'homaHuliganSaveV1';
-  const MAX_LEVELS = 4;
+  const MAX_LEVELS = 8;
+  const MAX_STARS = MAX_LEVELS * 3;
   const START_RADIUS = 20;
   const NPC_SPEED_SCALE = 0.75;
 
@@ -107,7 +108,7 @@
   }
 
   function defaultSave() {
-    return { stars: {}, unlocked: 1, muted: false, lastLevel: 1, played: false, words: {}, hero: 'homa' };
+    return { stars: {}, unlocked: 1, muted: false, lastLevel: 1, played: false, words: {}, hero: 'homa', quizPassed: {} };
   }
   function loadSave() {
     try {
@@ -122,6 +123,7 @@
       base.played = !!data.played;
       base.words = data.words && typeof data.words === 'object' ? data.words : {};
       base.hero = HEROES.some((h) => h.id === data.hero) ? data.hero : 'homa';
+      base.quizPassed = data.quizPassed && typeof data.quizPassed === 'object' ? data.quizPassed : {};
       return base;
     } catch (e) {
       return defaultSave();
@@ -146,8 +148,14 @@
     return many;
   }
   function firstUnfinished() {
-    for (let i = 1; i <= MAX_LEVELS; i++) if (!starsFor(i)) return i;
-    return 1;
+    for (let i = 1; i <= Math.min(MAX_LEVELS, save.unlocked); i++) if (!starsFor(i)) return i;
+    return clamp(save.unlocked || 1, 1, MAX_LEVELS);
+  }
+  function pendingQuizLevel() {
+    for (let i = Math.min(MAX_LEVELS, save.unlocked); i >= 1; i--) {
+      if (starsFor(i) > 0 && !save.quizPassed[i]) return i;
+    }
+    return null;
   }
 
   // ============================================================
@@ -718,6 +726,10 @@
 
   function startLevelByIndex(index, opts) {
     if (index < 0 || index >= LEVELS.length) return;
+    clearTimeout(G.quizSpeakTimer);
+    clearTimeout(G.quizTimer);
+    G.quiz = null;
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     const options = opts || {};
     G.levelIndex = index;
     G.level = LEVELS[index];
@@ -910,21 +922,25 @@
   function updateTitleUI() {
     const total = totalStars();
     const wordCount = wordsLearnedCount();
-    $('titleStars').textContent = total + ' из 12 звёзд · 📖 ' + wordCount + ' ' + plural(wordCount, 'слово', 'слова', 'слов');
+    $('titleStars').textContent = total + ' из ' + MAX_STARS + ' звёзд · 📖 ' + wordCount + ' ' + plural(wordCount, 'слово', 'слова', 'слов');
     const next = firstUnfinished();
+    const pending = pendingQuizLevel();
     const levelsDone = LEVELS.every((lvl) => starsFor(lvl.id) > 0);
-    if (levelsDone) {
+    if (pending) {
+      $('playLabel').textContent = 'ПРОВЕРИТЬ СЛОВА';
+      $('playSub').textContent = 'уровень ' + pending + ' · мини-тест перед дальше';
+    } else if (levelsDone) {
       $('playLabel').textContent = 'ИГРАТЬ СНОВА';
-      $('playSub').textContent = total >= 12 ? 'все 12 звёзд — вау!' : 'все 4 уровня пройдены';
+      $('playSub').textContent = total >= MAX_STARS ? 'все ' + MAX_STARS + ' звёзд — вау!' : 'все ' + MAX_LEVELS + ' уровней пройдены';
     } else {
       const lvl = LEVELS[next - 1];
       $('playLabel').textContent = save.played ? 'ПРОДОЛЖИТЬ' : 'ИГРАТЬ';
       $('playSub').textContent = save.played ? 'уровень ' + next + ' · ' + lvl.name : 'с самого начала';
     }
-    $('levelsSub').textContent = total + ' из 12 звёзд';
+    $('levelsSub').textContent = total + ' из ' + MAX_STARS + ' звёзд';
     const isIos = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     $('iosTip').classList.toggle('hidden', !isIos || !!window.navigator.standalone);
-    $('levelsStars').textContent = total + '/12';
+    $('levelsStars').textContent = total + '/' + MAX_STARS;
     const activeHero = heroById(save.hero);
     $('btnHeroes').title = 'Выбран герой: ' + activeHero.name;
     $('btnHeroes').setAttribute('aria-label', 'Выбрать героя. Сейчас выбран ' + activeHero.name);
@@ -946,7 +962,7 @@
 
   function renderLevels() {
     $('levelsGrid').innerHTML = LEVELS.map((lvl, i) => levelCardMarkup(lvl, i)).join('');
-    $('levelsStars').textContent = totalStars() + '/12';
+    $('levelsStars').textContent = totalStars() + '/' + MAX_STARS;
   }
 
   function showLevels() {
@@ -1016,6 +1032,10 @@
   }
 
   function goHome() {
+    clearTimeout(G.quizSpeakTimer);
+    clearTimeout(G.quizTimer);
+    G.quiz = null;
+    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     G.mode = 'menu';
     Sound.setActive(false);
     hud.classList.add('hidden');
@@ -1114,18 +1134,20 @@
     Sound.play('win');
     G.shake = 8;
     spawnBurst(G.player.x, G.player.y - 35, ['#ffd15c', '#ff9f7a', '#7cc7e8', '#9bce9c', '#fff4d9'], 30, 300);
-    enqueueBanner('УРА! НОРКА БЛИЗКО!', 'gold', 1800);
+    enqueueBanner('УРА! ВЫХОД БЛИЗКО!', 'gold', 1800);
   }
 
   function showResults() {
     const lvl = G.level;
     if (!lvl) return;
+    clearTimeout(G.quizSpeakTimer);
+    clearTimeout(G.quizTimer);
+    G.quiz = null;
     const stars = calculateStars();
     G.mode = 'result';
     const oldBest = starsFor(lvl.id);
     save.stars[lvl.id] = Math.max(oldBest, stars);
-    save.unlocked = Math.max(save.unlocked, Math.min(MAX_LEVELS, lvl.id + 1));
-    save.lastLevel = Math.min(MAX_LEVELS, lvl.id + 1);
+    save.lastLevel = lvl.id;
     persist();
     const seconds = Math.max(1, Math.round(G.levelTime));
     const mm = Math.floor(seconds / 60);
@@ -1159,8 +1181,12 @@
           '<span class="result-word-sound">🔊</span></button>'
         ).join('') + '</div>'
       : '<div class="result-words-empty">📖 Карточки слов ещё не собраны — поищи голубые карточки с «A»!</div>';
-    $('resultArt').textContent = stars === 3 ? '🏆' : (lvl.id === 4 ? '🏡' : (G.hero ? G.hero.badge : '🐹'));
-    $('btnResultNextLabel').textContent = lvl.id === 4 ? 'СМОТРЕТЬ ФИНАЛ' : 'ДАЛЬШЕ';
+    $('resultArt').textContent = stars === 3 ? '🏆' : (lvl.id === MAX_LEVELS ? '🏡' : (G.hero ? G.hero.badge : '🐹'));
+    const needsQuiz = !save.quizPassed[lvl.id];
+    $('btnResultNextLabel').textContent = needsQuiz
+      ? (lvl.id === MAX_LEVELS ? 'ФИНАЛЬНАЯ ПРОВЕРКА' : 'ПРОВЕРКА СЛОВ')
+      : (lvl.id === MAX_LEVELS ? 'СМОТРЕТЬ ФИНАЛ' : 'ДАЛЬШЕ');
+    $('btnResultNext').setAttribute('aria-label', needsQuiz ? 'Перейти к проверке слов' : 'Дальше');
     const card = document.querySelector('#screenResult .result-card');
     card.classList.remove('reveal');
     void card.offsetWidth;
@@ -1171,15 +1197,152 @@
     updateTitleUI();
   }
 
+  function _quizShuffle(list) {
+    const a = list.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function buildQuizQuestions(levelId) {
+    const lvl = LEVELS[levelId - 1];
+    const allWords = LEVELS.flatMap((l) => l.words);
+    const picked = lvl.words.slice();
+    if (picked.length < 3) {
+      const earlier = LEVELS.filter((l) => l.id < levelId).flatMap((l) => l.words)
+        .filter((w) => !picked.some((p) => p.en === w.en));
+      if (earlier.length) picked.push(earlier[Math.floor(Math.random() * earlier.length)]);
+    }
+    return _quizShuffle(picked).map((word) => {
+      const distractors = _quizShuffle(allWords.filter((w) => w.en !== word.en)).slice(0, 2);
+      return { word, options: _quizShuffle([word, ...distractors]) };
+    });
+  }
+
+  function quizSpeakCurrent(delay) {
+    if (!G.quiz || G.mode !== 'quiz' || G.quiz.finished) return;
+    clearTimeout(G.quizSpeakTimer);
+    const q = G.quiz.questions[G.quiz.index];
+    if (!q) return;
+    const text = q.word.en;
+    G.quizSpeakTimer = setTimeout(() => {
+      if (G.mode === 'quiz' && G.quiz && !G.quiz.finished) speakEnglish(text);
+    }, typeof delay === 'number' ? delay : 260);
+  }
+
+  function renderQuizQuestion() {
+    const quiz = G.quiz;
+    if (!quiz) return;
+    const q = quiz.questions[quiz.index];
+    if (!q) return;
+    quiz.answered = false;
+    $('quizProgress').textContent = (quiz.index + 1) + ' / ' + quiz.questions.length;
+    $('quizWord').textContent = q.word.en;
+    $('quizFeedback').textContent = '';
+    $('quizFeedback').className = 'quiz-feedback';
+    $('quizFeedback').hidden = false;
+    $('quizOptions').hidden = false;
+    $('btnQuizSpeak').hidden = false;
+    $('quizSuccess').hidden = true;
+    $('btnQuizNext').hidden = true;
+    $('btnQuizBack').hidden = false;
+    $('quizOptions').innerHTML = q.options.map((option, i) =>
+      '<button class="quiz-option" data-quiz-option="' + i + '" aria-label="Картинка ' + (i + 1) + '">' +
+      '<span class="quiz-emoji" aria-hidden="true">' + option.emoji + '</span>' +
+      '<span class="quiz-ru">' + escapeHtml(option.ru) + '</span></button>'
+    ).join('');
+    quizSpeakCurrent(360);
+  }
+
+  function openQuiz(levelId) {
+    const lvl = LEVELS[levelId - 1];
+    if (!lvl) return;
+    clearTimeout(G.quizSpeakTimer);
+    G.mode = 'quiz';
+    Sound.setActive(false);
+    Sound.play('click');
+    hud.classList.add('hidden');
+    $('catchFlash').classList.remove('show');
+    hideToast();
+    G.quiz = { levelId, questions: buildQuizQuestions(levelId), index: 0, answered: false, finished: false };
+    $('quizLevelLabel').textContent = 'ПРОВЕРКА СЛОВ · УРОВЕНЬ ' + levelId;
+    $('quizSuccessText').textContent = 'Ты прошёл проверку слов. Следующий уровень открыт!';
+    showScreen('screenQuiz');
+    renderQuizQuestion();
+  }
+
+  function answerQuiz(index) {
+    const quiz = G.quiz;
+    if (!quiz || G.mode !== 'quiz' || quiz.finished || quiz.answered) return;
+    const q = quiz.questions[quiz.index];
+    const option = q.options[index];
+    if (!option) return;
+    const btn = $('quizOptions').querySelector('[data-quiz-option="' + index + '"]');
+    if (option.en === q.word.en) {
+      quiz.answered = true;
+      if (btn) btn.classList.add('correct');
+      $('quizFeedback').className = 'quiz-feedback';
+      $('quizFeedback').textContent = 'Верно! ' + q.word.en + ' — ' + q.word.ru;
+      speakEnglish(q.word.en);
+      clearTimeout(G.quizTimer);
+      G.quizTimer = setTimeout(() => {
+        if (!G.quiz || G.mode !== 'quiz') return;
+        G.quiz.index++;
+        if (G.quiz.index >= G.quiz.questions.length) finishQuiz();
+        else renderQuizQuestion();
+      }, 1100);
+    } else {
+      if (btn) {
+        btn.classList.remove('wrong');
+        void btn.offsetWidth;
+        btn.classList.add('wrong');
+        setTimeout(() => btn.classList.remove('wrong'), 380);
+      }
+      $('quizFeedback').className = 'quiz-feedback try-again';
+      $('quizFeedback').textContent = 'Почти! Послушай ещё раз и попробуй снова.';
+      quizSpeakCurrent(180);
+    }
+  }
+
+  function finishQuiz() {
+    const quiz = G.quiz;
+    if (!quiz) return;
+    quiz.finished = true;
+    const levelId = quiz.levelId;
+    save.quizPassed[levelId] = true;
+    save.lastLevel = Math.min(MAX_LEVELS, levelId + 1);
+    if (levelId < MAX_LEVELS) save.unlocked = Math.max(save.unlocked, levelId + 1);
+    persist();
+    $('quizProgress').textContent = 'ГОТОВО!';
+    $('quizOptions').hidden = true;
+    $('btnQuizSpeak').hidden = true;
+    $('quizFeedback').hidden = true;
+    $('quizSuccess').hidden = false;
+    $('quizSuccessText').textContent = levelId >= MAX_LEVELS
+      ? 'Ты прошёл финальную проверку слов!'
+      : 'Ты прошёл проверку слов. Следующий уровень открыт!';
+    $('quizSuccessWords').innerHTML = quiz.questions.map((q) =>
+      '<span class="quiz-success-word"><span>' + q.word.emoji + '</span>' + escapeHtml(q.word.en) + ' · ' + escapeHtml(q.word.ru) + '</span>'
+    ).join('');
+    const next = $('btnQuizNext');
+    next.hidden = false;
+    $('btnQuizNextLabel').textContent = levelId >= MAX_LEVELS ? 'СМОТРЕТЬ ФИНАЛ' : 'СЛЕДУЮЩИЙ УРОВЕНЬ';
+    $('btnQuizBack').hidden = true;
+    updateTitleUI();
+    Sound.play('win');
+  }
+
   function showFinale() {
     G.mode = 'finale';
     Sound.setActive(false);
     Sound.play('win');
     const total = totalStars();
-    $('finaleText').textContent = total >= 12
-      ? 'Мама выглянула из спальни, увидела гору подушек, улыбнулась и сказала: «Ну и бардак! Но какой же ты у меня любимый хулиган». Хома свернулся в самое уютное гнездо и заснул. А робот-пылесос до утра объезжал носки.'
-      : 'Мама выглянула из спальни, увидела гору подушек, улыбнулась и сказала: «Ну и бардак! Но какой же ты у меня любимый хулиган». Хома свернулся в самое уютное гнездо и заснул. Завтра можно будет навести бардак ещё раз!';
-    $('finaleStars').textContent = total + ' / 12';
+    $('finaleText').textContent = total >= MAX_STARS
+      ? 'Хома обошёл весь дом — от подвала до чердака и гаража! Мама увидела гору пены, морковок и носков, улыбнулась и сказала: «Ну и бардак! Но какой же ты у меня любимый хулиган». Хома свернулся в самое уютное гнездо и заснул. А робот-пылесос до утра объезжал носки.'
+      : 'Хома обошёл весь дом — от подвала до чердака и гаража! Мама улыбнулась и сказала: «Ну и бардак! Но какой же ты у меня любимый хулиган». Хома свернулся в самое уютное гнездо и заснул. Завтра можно будет навести бардак ещё раз!';
+    $('finaleStars').textContent = total + ' / ' + MAX_STARS;
     hud.classList.add('hidden');
     hideScreens();
     showScreen('screenFinale');
@@ -1547,8 +1710,7 @@
     let target = null;
     let best = Infinity;
     G.enemies.forEach((e) => {
-      if (e.type !== 'cat') return;
-      if (e.stunTime > 0) return;
+      if (e.type === 'mom' || e.stunTime > 0) return;
       const d = dist(p.x, p.y, e.x, e.y);
       if (d < 560 && d < best && lineClear(p.x, p.y - 24, e.x, e.y - 20, 3)) {
         best = d;
@@ -1583,8 +1745,10 @@
     spawnBurst(p.x + dx * 20, p.y - 28, ['#e6f28a', '#fff4d9', '#9bce9c'], 7, 90);
   }
 
-  function stunCat(e) {
-    e.stunTime = 3.4;
+  function stunEnemy(e) {
+    if (!e || e.type === 'mom') return;
+    const isCat = e.type === 'cat';
+    e.stunTime = isCat ? 3.4 : 3.0;
     e.state = 'stunned';
     e.sleeping = false;
     e.vx = 0;
@@ -1593,18 +1757,19 @@
     e.path = null;
     e.chaseTime = 0;
     e.lastSeen = null;
-    e.bubble = 'Мяу!';
+    e.bubble = isCat ? 'Мяу!' : 'Пип-пип…';
     e.bubbleUntil = G.time + 1.8;
     Sound.play('boing');
-    spawnBurst(e.x, e.y - 40, ['#ffd15c', '#fff4d9', '#b9e7f7', '#ff9f7a'], 20, 230);
-    showToast('Мурка испугалась! Мячик отвлёк её на пару секунд', 2200);
+    spawnBurst(e.x, e.y - 40, isCat ? ['#ffd15c', '#fff4d9', '#b9e7f7', '#ff9f7a'] : ['#b9e7f7', '#ffd15c', '#fff4d9'], 20, 230);
+    showToast(isCat ? 'Мурка испугалась! Мячик отвлёк её на пару секунд' : 'Робот закоротил! Мячик попал в него', 2200);
   }
 
-  function hitMomWithBall(e) {
+  function hitMomWithBall(e, kind) {
+    const tomato = kind === 'tomato';
     e.bubble = 'В маму нельзя!';
     e.bubbleUntil = G.time + 1.6;
     Sound.play('boing');
-    showToast('В маму кидать нельзя! Мячик отскочил', 1600);
+    showToast(tomato ? 'В маму нельзя! Помидор отскочил' : 'В маму кидать нельзя! Мячик отскочил', 1600);
     spawnBurst(e.x, e.y - 45, ['#ffd15c', '#fff4d9'], 8, 110);
   }
 
@@ -1623,16 +1788,12 @@
         const e = G.enemies[i];
         const hitDist = dist(b.x, b.y, e.x, e.y - 16);
         if (hitDist < 34) {
-          if (e.type === 'cat') {
-            stunCat(e);
-            spawnBurst(b.x, b.y - 24, ['#e6f28a', '#fff4d9'], 8, 120);
-            return false;
-          }
           if (e.type === 'mom') {
-            hitMomWithBall(e);
+            hitMomWithBall(e, 'ball');
             return false;
           }
-          spawnBurst(b.x, b.y - 24, ['#e6f28a', '#fff4d9'], 6, 90);
+          stunEnemy(e);
+          spawnBurst(b.x, b.y - 24, ['#e6f28a', '#fff4d9'], 8, 120);
           return false;
         }
       }
@@ -1740,6 +1901,18 @@
       b.x += b.vx * dt;
       b.y += b.vy * dt;
       if (b.life <= 0) return false;
+      for (let i = 0; i < G.enemies.length; i++) {
+        const e = G.enemies[i];
+        if (dist(b.x, b.y, e.x, e.y - 16) < 34) {
+          if (e.type === 'mom') {
+            hitMomWithBall(e, 'tomato');
+            return false;
+          }
+          stunEnemy(e);
+          spawnBurst(b.x, b.y - 20, ['#e2483d', '#ff8f7a', '#6fa84d'], 10, 140);
+          return false;
+        }
+      }
       if (G.alina && G.alina.state !== 'flee') {
         if (dist(b.x, b.y, G.alina.x, G.alina.y - 55) < 50) {
           hitAlina(G.alina);
@@ -2520,6 +2693,7 @@
     const sw = Math.min(G.level.world.w - sx, Math.ceil(view.w) + 80);
     const sh = Math.min(G.level.world.h - sy, Math.ceil(view.h) + 80);
     ctx.drawImage(G.staticCanvas, sx, sy, sw, sh, sx, sy, sw, sh);
+    Art.drawAmbient(ctx, G.level, G.time);
     // tasks
     G.tasks.forEach((t) => Art.drawTask(ctx, t, G.time));
     // seeds
@@ -2678,15 +2852,15 @@
       sleeping
     };
     if (e.type === 'mom') Art.drawMom(ctx, e.x, e.y, G.time, state);
-    else if (e.type === 'cat') {
-      Art.drawCat(ctx, e.x, e.y, G.time, state);
-      if (e.stunTime > 0) {
-        for (let i = 0; i < 3; i++) {
-          const a = G.time * 3 + i * (Math.PI * 2 / 3);
-          Art.star(ctx, e.x + Math.cos(a) * 25, e.y - 92 + Math.sin(a) * 10, 5, '#ffd15c', Art.INK);
-        }
+    else if (e.type === 'cat') Art.drawCat(ctx, e.x, e.y, G.time, state);
+    else Art.drawRobot(ctx, e.x, e.y, G.time, state);
+    if (e.stunTime > 0 && e.type !== 'mom') {
+      const top = e.type === 'cat' ? 92 : 86;
+      for (let i = 0; i < 3; i++) {
+        const a = G.time * 3 + i * (Math.PI * 2 / 3);
+        Art.star(ctx, e.x + Math.cos(a) * 25, e.y - top + Math.sin(a) * 10, 5, e.type === 'vacuum' ? '#8fe7ff' : '#ffd15c', Art.INK);
       }
-    } else Art.drawRobot(ctx, e.x, e.y, G.time, state);
+    }
   }
 
   // ============================================================
@@ -2721,7 +2895,9 @@
   function wireUI() {
     $('btnPlay').addEventListener('click', () => {
       Sound.unlock(); Sound.play('click');
-      startLevelByIndex(firstUnfinished() - 1);
+      const pending = pendingQuizLevel();
+      if (pending) openQuiz(pending);
+      else startLevelByIndex(firstUnfinished() - 1);
     });
     $('btnLevels').addEventListener('click', () => { Sound.unlock(); Sound.play('click'); showLevels(); });
     $('btnLevelsBack').addEventListener('click', () => { Sound.play('click'); goHome(); });
@@ -2762,8 +2938,35 @@
     $('btnResultNext').addEventListener('click', () => {
       Sound.play('click');
       if (!G.level) return;
-      if (G.level.id >= MAX_LEVELS) showFinale();
-      else startLevelByIndex(G.level.id);
+      const lvl = G.level;
+      if (!save.quizPassed[lvl.id]) openQuiz(lvl.id);
+      else if (lvl.id >= MAX_LEVELS) showFinale();
+      else startLevelByIndex(lvl.id);
+    });
+    $('btnQuizSpeak').addEventListener('click', () => {
+      if (!G.quiz || G.quiz.finished) return;
+      const q = G.quiz.questions[G.quiz.index];
+      if (q) { clearTimeout(G.quizSpeakTimer); speakEnglish(q.word.en); }
+    });
+    $('quizOptions').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-quiz-option]');
+      if (btn) answerQuiz(Number(btn.getAttribute('data-quiz-option')));
+    });
+    $('btnQuizNext').addEventListener('click', () => {
+      if (!G.quiz) return;
+      const id = G.quiz.levelId;
+      Sound.play('click');
+      if (id >= MAX_LEVELS) showFinale();
+      else startLevelByIndex(id);
+    });
+    $('btnQuizBack').addEventListener('click', () => {
+      clearTimeout(G.quizSpeakTimer);
+      clearTimeout(G.quizTimer);
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      G.quiz = null;
+      G.mode = 'result';
+      Sound.play('click');
+      showScreen('screenResult');
     });
     $('btnResultReplay').addEventListener('click', () => {
       Sound.play('click');

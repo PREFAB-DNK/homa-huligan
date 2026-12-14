@@ -9,7 +9,7 @@
   <meta name="apple-mobile-web-app-title" content="Хома-хулиган">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="format-detection" content="telephone=no">
-  <meta name="description" content="Весёлая игра про хомяка-хулигана: выбери героя в стиле Хантрикс, устрой бардак, стань невидимым, закидай Алину помидорами и убеги от мамы и кошки!">
+  <meta name="description" content="Весёлая игра про хомяка-хулигана: 8 уровней, 16 английских слов, выбор героя, невидимость, Алина с помидорами и мини-тесты слов.">
   <title>Хома-хулиган — Большой бардак</title>
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -174,7 +174,7 @@
           </button>
           <button class="btn btn-secondary" id="btnLevels">
             <span class="btn-main">УРОВНИ</span>
-            <span class="btn-sub" id="levelsSub">4 уровня</span>
+            <span class="btn-sub" id="levelsSub">8 уровней</span>
           </button>
           <div class="menu-row">
             <button class="mini-btn" id="btnHeroes"><span>🎤</span> Герои</button>
@@ -183,13 +183,13 @@
           </div>
           <div class="title-stars">
             <span class="star-mini">★</span>
-            <span id="titleStars">0 из 12 звёзд</span>
+            <span id="titleStars">0 из 24 звёзд</span>
           </div>
         </div>
       </div>
 
       <footer class="title-footer">
-        <span>6 героев</span><i>•</i><span>4 уровня</span><i>•</i><span>английские слова</span>
+        <span>6 героев</span><i>•</i><span>8 уровней</span><i>•</i><span>16 слов</span>
       </footer>
       <div class="ios-tip" id="iosTip">📲 На iPhone/iPad: «Поделиться» → «На экран Домой»</div>
     </section>
@@ -202,7 +202,7 @@
           <p class="kicker">Выбери, где навести порядок... то есть бардак!</p>
           <h2>УРОВНИ</h2>
         </div>
-        <div class="head-stars"><span>★</span><span id="levelsStars">0/12</span></div>
+        <div class="head-stars"><span>★</span><span id="levelsStars">0/24</span></div>
       </div>
       <div class="levels-grid" id="levelsGrid"></div>
       <p class="levels-hint">Собирай семечки и не попадайся никому! Чем меньше поймали — тем больше звёзд.</p>
@@ -231,7 +231,7 @@
         <p class="intro-place" id="introPlace">ПОДВАЛ · игровая комната</p>
         <p class="intro-desc" id="introDesc"></p>
         <div class="intro-goals" id="introGoals"></div>
-        <p class="intro-learn">📖 Ищи голубые карточки — учи английские слова!</p>
+        <p class="intro-learn">📖 Ищи голубые карточки — учи слова. В конце — мини-проверка!</p>
         <div class="intro-enemies" id="introEnemies"></div>
         <div class="intro-controls">
           <div><span class="ctrl-icon">🕹️</span><b>Веди пальцем</b><small>чтобы бежать</small></div>
@@ -288,6 +288,31 @@
       </div>
     </section>
 
+    <!-- Word check before the next level -->
+    <section class="screen quiz-screen" id="screenQuiz">
+      <div class="quiz-card">
+        <div class="quiz-head">
+          <span class="quiz-badge" id="quizLevelLabel">ПРОВЕРКА СЛОВ</span>
+          <span class="quiz-progress" id="quizProgress">1 / 3</span>
+        </div>
+        <p class="quiz-hint">Послушай слово и выбери картинку</p>
+        <button class="quiz-speaker" id="btnQuizSpeak" aria-label="Послушать слово ещё раз">
+          <span class="quiz-speaker-icon">🔊</span>
+          <span class="quiz-word" id="quizWord">word</span>
+        </button>
+        <div class="quiz-options" id="quizOptions"></div>
+        <p class="quiz-feedback" id="quizFeedback" aria-live="polite"></p>
+        <div class="quiz-success" id="quizSuccess" hidden>
+          <div class="quiz-success-icon">🌟</div>
+          <h2>Слова запомнились!</h2>
+          <p id="quizSuccessText">Ты прошёл проверку.</p>
+          <div class="quiz-success-words" id="quizSuccessWords"></div>
+        </div>
+        <button class="btn btn-play" id="btnQuizNext" hidden><span class="btn-main" id="btnQuizNextLabel">ДАЛЬШЕ</span></button>
+        <button class="text-btn" id="btnQuizBack">← К результату</button>
+      </div>
+    </section>
+
     <!-- Finale -->
     <section class="screen finale-screen" id="screenFinale">
       <div class="finale-card">
@@ -302,7 +327,7 @@
         <p class="result-kicker">ФИНАЛ</p>
         <h2>Легенда большого бардака</h2>
         <p class="finale-text" id="finaleText"></p>
-        <div class="finale-stars"><span>★</span><b id="finaleStars">12 / 12</b></div>
+        <div class="finale-stars"><span>★</span><b id="finaleStars">0 / 24</b></div>
         <button class="btn btn-play" id="btnFinaleAgain"><span class="btn-main">ИГРАТЬ ЕЩЁ</span></button>
         <button class="text-btn" id="btnFinaleHome">На главную</button>
       </div>
@@ -319,10 +344,11 @@
       <div class="help-list">
         <div class="help-item"><span class="help-emoji">🕹️</span><div><b>Веди пальцем по левой стороне</b><p>Хома побежит за пальцем. На компьютере — стрелки или WASD.</p></div></div>
         <div class="help-item"><span class="help-emoji">⚡</span><div><b>Рывок</b><p>Быстрый бросок вперёд. Нажми, если кто-то догоняет. Потом кнопка немного отдохнёт.</p></div></div>
-        <div class="help-item"><span class="help-emoji">⚽</span><div><b>Мячик</b><p>Нажми, чтобы кинуть мячик в Мурку. Она испугается и на время забудет про погоню. В маму кидать нельзя — мячик отскочит.</p></div></div>
+        <div class="help-item"><span class="help-emoji">⚽</span><div><b>Мячик и помидор</b><p>Мячик может оглушить Мурку и робота-пылесоса. Помидор — Алину, а если попадёт в кошку или робота, тоже их остановит. В маму кидать нельзя — снаряд отскочит.</p></div></div>
         <div class="help-item"><span class="help-emoji">👻</span><div><b>Невидимка</b><p>Нажми, и Хома станет невидимым на несколько секунд. Он всё это время может бегать, прыгать и хулиганить. Потом кнопка отдохнёт.</p></div></div>
         <div class="help-item"><span class="help-emoji">🎤</span><div><b>Герои</b><p>В меню «Герои» можно выбрать Хому или неоновые образы в стиле Хантрикс: Руми, Миру, Зои, Селин и Бобби. Выбор сохраняется.</p></div></div>
         <div class="help-item"><span class="help-emoji">🍅</span><div><b>Алина</b><p>Иногда Алина появляется внезапно. Кнопка мячика превращается в «ТОМАТ» — кидай в неё помидоры! После пяти попаданий Алина убегает.</p></div></div>
+        <div class="help-item"><span class="help-emoji">📖</span><div><b>Проверка слов</b><p>После уровня — маленький тест. Голос говорит английское слово, а ты выбираешь картинку. Ошибиться не страшно: послушай ещё раз. Пройдёшь — откроется следующий уровень.</p></div></div>
         <div class="help-item"><span class="help-emoji">👀</span><div><b>Прятки</b><p>В коробку Хома залезает целиком — его никто не видит. Ещё можно спрятаться за диваном, в шкафу, под кроватью или в корзине.</p></div></div>
         <div class="help-item"><span class="help-emoji">✦</span><div><b>Шалости</b><p>Врезайся в предметы с золотыми искорками. Разбросай всё, что можно!</p></div></div>
         <div class="help-item"><span class="help-emoji">🌻</span><div><b>Семечки</b><p>Собери 3 семечка на уровне — получишь дополнительную звезду.</p></div></div>

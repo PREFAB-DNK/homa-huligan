@@ -21,6 +21,11 @@
       short: 'Большая игровая комната',
       art: '🧸',
       cardColor: '#d8f3e5',
+      theme: 'home',
+      lights: [
+        { x: 700, y: 390, r: 420 },
+        { x: 1200, y: 720, r: 310 }
+      ],
       world: { w: 1600, h: 1050 },
       floor: {
         base: '#cdbfae',
@@ -102,6 +107,12 @@
       short: 'Печенье, диван и мама',
       art: '🍪',
       cardColor: '#ffe3bd',
+      theme: 'home',
+      lights: [
+        { x: 520, y: 420, r: 410 },
+        { x: 1450, y: 470, r: 420 },
+        { x: 700, y: 1180, r: 330 }
+      ],
       world: { w: 2200, h: 1500 },
       floor: {
         base: '#e5b77a',
@@ -221,6 +232,11 @@
       short: 'Ботинки, шарфы и робот',
       art: '🧦',
       cardColor: '#d9e8f7',
+      theme: 'home',
+      lights: [
+        { x: 600, y: 480, r: 410 },
+        { x: 1620, y: 620, r: 330 }
+      ],
       world: { w: 2000, h: 1450 },
       floor: {
         base: '#d8c4a9',
@@ -331,6 +347,12 @@
       short: 'Подушки, одеяла и финал',
       art: '🛏️',
       cardColor: '#e6dcff',
+      theme: 'home',
+      lights: [
+        { x: 380, y: 400, r: 350 },
+        { x: 1220, y: 400, r: 350 },
+        { x: 1860, y: 520, r: 340 }
+      ],
       world: { w: 2300, h: 1600 },
       floor: {
         base: '#b9c9d9',
@@ -448,6 +470,358 @@
       intro: {
         desc: 'Три спальни, три одеяла и один очень шустрый хомяк. Осталось устроить самое уютное гнездо в гостевой комнате. Только не попадись маме!',
         goals: ['Устрой бардак в 3 спальнях', 'Собери 3 семечка', 'Спрячься в гнезде']
+      }
+    },
+
+    {
+      id: 5,
+      place: 'ВТОРОЙ ЭТАЖ',
+      name: 'Пенная вечеринка',
+      short: 'Ванная, мыло и много пены',
+      art: '🛁',
+      cardColor: '#cfeef4',
+      theme: 'bath',
+      world: { w: 1600, h: 1050 },
+      floor: {
+        base: '#a9d8e0',
+        zones: [
+          { x: 36, y: 36, w: 1528, h: 978, style: 'bathTile', tone: '#bfe3e8' }
+        ]
+      },
+      walls: [
+        { x: 0, y: 0, w: 1600, h: 36 },
+        { x: 0, y: 1014, w: 1600, h: 36 },
+        { x: 0, y: 0, w: 36, h: 1050 },
+        { x: 1564, y: 0, w: 36, h: 1050 }
+      ],
+      decor: [
+        { type: 'window', x: 620, y: 0, w: 150, h: 36, night: false },
+        { type: 'poster', x: 1130, y: 38, w: 90, h: 52, text: 'БУЛЬ' }
+      ],
+      labels: [
+        { text: 'ВАННАЯ КОМНАТА', x: 90, y: 380, size: 24, alpha: 0.13 }
+      ],
+      lights: [
+        { x: 400, y: 400, r: 360 },
+        { x: 1250, y: 450, r: 330 }
+      ],
+      furniture: [
+        { kind: 'bathtub', x: 100, y: 80, w: 420, h: 190, color: '#f7fbf8', water: '#9edff0' },
+        { kind: 'washer', x: 580, y: 80, w: 150, h: 150, color: '#f6f2ec' },
+        { kind: 'sinkCabinet', x: 800, y: 80, w: 260, h: 120, color: '#f6f0e6' },
+        { kind: 'toilet', x: 1180, y: 80, w: 120, h: 160, color: '#ffffff' },
+        { kind: 'towelRail', x: 1440, y: 80, w: 100, h: 160, colors: ['#ffc6d9', '#a8e0ef', '#ffe59a'] },
+        { kind: 'cabinet', x: 60, y: 420, w: 170, h: 100, color: '#d6b692' },
+        { kind: 'pouf', x: 1050, y: 470, w: 80, h: 70, color: '#a5d8e8' },
+        { kind: 'box', x: 350, y: 520, w: 120, h: 100, color: '#d5c3a7' },
+        { kind: 'box', x: 820, y: 760, w: 130, h: 100, color: '#c8b090' },
+        { kind: 'box', x: 1230, y: 760, w: 120, h: 100, color: '#d7c7ae' },
+        { kind: 'laundryBasket', x: 1420, y: 760, w: 100, h: 100, color: '#d7b68a' },
+        { kind: 'plant', x: 1380, y: 500, w: 80, h: 90, color: '#75b985' },
+        { kind: 'rug', x: 600, y: 350, w: 260, h: 120, color: '#a8e1ec', accent: '#e9fbff', pattern: 'waves', flat: true }
+      ],
+      tasks: [
+        { type: 'paper', x: 1380, y: 295, gx: 1380, gy: 220, label: 'Туалетная бумага' },
+        { type: 'towel', x: 600, y: 380, gx: 600, gy: 380, label: 'Полотенце' },
+        { type: 'bubbles', x: 300, y: 370, gx: 300, gy: 370, label: 'Пенная шапка' },
+        { type: 'soapBottle', x: 900, y: 300, gx: 900, gy: 300, label: 'Флакон мыла' },
+        { type: 'plush', x: 700, y: 620, gx: 700, gy: 620, label: 'Жёлтая уточка' },
+        { type: 'bubbles', x: 1100, y: 680, gx: 1100, gy: 680, label: 'Облако пены' }
+      ],
+      seeds: [{ x: 250, y: 620 }, { x: 700, y: 900 }, { x: 1330, y: 430 }],
+      words: [
+        { en: 'bathroom', ru: 'ванная', emoji: '🛁', x: 760, y: 470, sentence: 'This is a bathroom.', sentenceRu: 'Это ванная.' },
+        { en: 'soap', ru: 'мыло', emoji: '🧼', x: 1180, y: 600, sentence: 'This is soap.', sentenceRu: 'Это мыло.' }
+      ],
+      hides: [
+        { x: 350, y: 520, w: 120, h: 100, ax: 320, ay: 570, px: 410, py: 570, label: 'в коробке' },
+        { x: 820, y: 760, w: 130, h: 100, ax: 790, ay: 810, px: 885, py: 810, label: 'в коробке' },
+        { x: 1230, y: 760, w: 120, h: 100, ax: 1200, ay: 810, px: 1290, py: 810, label: 'в коробке' },
+        { x: 1420, y: 760, w: 100, h: 100, ax: 1370, ay: 820, px: 1470, py: 810, label: 'в корзине' }
+      ],
+      spawn: { x: 200, y: 930 },
+      exit: { x: 1440, y: 920, w: 100, h: 70, label: 'в коридор' },
+      enemies: [
+        {
+          type: 'mom', name: 'Мама', x: 1000, y: 860, speed: 150, sight: 285, startDelay: 2,
+          patrol: [[1000, 860], [650, 900], [500, 680], [950, 560], [1300, 560], [1360, 680]],
+          phrases: { alert: 'Хома! Ты опять устроил потоп?!', lost: 'Куда же он спрятался?', catch: 'Мама догнала!' }
+        },
+        {
+          type: 'vacuum', name: 'Робот-пылесос', x: 800, y: 350, speed: 122, sight: 235, fov: 1.05, activateAfter: 2,
+          patrol: [[800, 350], [1100, 420], [1350, 300], [1000, 560], [500, 400]],
+          phrases: { alert: 'Вжжж!', lost: 'Пип-пип?', catch: 'Робот засосал хвостик!' }
+        }
+      ],
+      intro: {
+        desc: 'Ванная полна тёплой воды, пены и полотенец. Самое время устроить маленький потоп! Но сначала успей спрятаться в коробку или корзину.',
+        goals: ['Устрой 6 шалостей', 'Собери 3 семечка', 'Выберись в коридор']
+      }
+    },
+
+    {
+      id: 6,
+      place: 'ЧЕРДАК',
+      name: 'Пыльный чердак',
+      short: 'Старые коробки и лампочка',
+      art: '💡',
+      cardColor: '#f3e4c8',
+      theme: 'attic',
+      world: { w: 1700, h: 1150 },
+      floor: {
+        base: '#8d7456',
+        zones: [
+          { x: 36, y: 36, w: 1628, h: 1078, style: 'wood', tone: '#ad8f6b' }
+        ]
+      },
+      walls: [
+        { x: 0, y: 0, w: 1700, h: 36 },
+        { x: 0, y: 1114, w: 1700, h: 36 },
+        { x: 0, y: 0, w: 36, h: 1150 },
+        { x: 1664, y: 0, w: 36, h: 1150 }
+      ],
+      decor: [
+        { type: 'window', x: 350, y: 0, w: 180, h: 36, night: true },
+        { type: 'poster', x: 1320, y: 38, w: 100, h: 58, text: '1987' }
+      ],
+      labels: [
+        { text: 'ЧЕРДАК', x: 100, y: 520, size: 28, alpha: 0.16 }
+      ],
+      lights: [
+        { x: 800, y: 400, r: 370 },
+        { x: 400, y: 850, r: 290 }
+      ],
+      furniture: [
+        { kind: 'chest', x: 100, y: 90, w: 180, h: 120, color: '#a4744c' },
+        { kind: 'bookshelf', x: 1450, y: 80, w: 100, h: 260, color: '#a97750' },
+        { kind: 'armchair', x: 1100, y: 100, w: 130, h: 130, color: '#a78673' },
+        { kind: 'desk', x: 600, y: 80, w: 220, h: 110, color: '#b9855a' },
+        { kind: 'chair', x: 650, y: 210, w: 64, h: 64, color: '#b68d70' },
+        { kind: 'box', x: 380, y: 250, w: 130, h: 110, color: '#c4a581' },
+        { kind: 'coatRack', x: 250, y: 430, w: 90, h: 90, color: '#5a4750' },
+        { kind: 'box', x: 900, y: 450, w: 130, h: 100, color: '#b8926c' },
+        { kind: 'box', x: 1400, y: 600, w: 120, h: 100, color: '#c8a078' },
+        { kind: 'toyShelf', x: 420, y: 680, w: 200, h: 100, color: '#b98456' },
+        { kind: 'dresser', x: 700, y: 760, w: 220, h: 100, color: '#b98456' },
+        { kind: 'wardrobe', x: 1200, y: 700, w: 180, h: 260, color: '#9d6e4b' },
+        { kind: 'chest', x: 200, y: 700, w: 170, h: 120, color: '#9b704a' },
+        { kind: 'box', x: 1000, y: 900, w: 120, h: 100, color: '#c1a17b' },
+        { kind: 'plant', x: 1590, y: 900, w: 70, h: 90, color: '#8d8b66' },
+        { kind: 'floorLamp', x: 820, y: 400, w: 60, h: 60, color: '#f0d48a' }
+      ],
+      tasks: [
+        { type: 'books', x: 560, y: 450, gx: 560, gy: 450, label: 'Старые книги' },
+        { type: 'toys', x: 1100, y: 560, gx: 1100, gy: 560, label: 'Игрушки с чердака' },
+        { type: 'ball', x: 800, y: 620, gx: 800, gy: 620, label: 'Пыльный мяч' },
+        { type: 'plush', x: 320, y: 620, gx: 320, gy: 620, label: 'Старый мишка' },
+        { type: 'musicBox', x: 1460, y: 470, gx: 1460, gy: 470, label: 'Музыкальная шкатулка' },
+        { type: 'dustBunny', x: 650, y: 950, gx: 650, gy: 950, label: 'Клубки пыли' }
+      ],
+      seeds: [{ x: 550, y: 300 }, { x: 1050, y: 700 }, { x: 1550, y: 850 }],
+      words: [
+        { en: 'attic', ru: 'чердак', emoji: '🏚️', x: 1250, y: 420, sentence: 'This is an attic.', sentenceRu: 'Это чердак.' },
+        { en: 'lamp', ru: 'лампа', emoji: '💡', x: 800, y: 500, sentence: 'This is a lamp.', sentenceRu: 'Это лампа.' }
+      ],
+      hides: [
+        { x: 380, y: 250, w: 130, h: 110, ax: 350, ay: 300, px: 445, py: 305, label: 'в коробке' },
+        { x: 900, y: 450, w: 130, h: 100, ax: 870, ay: 500, px: 965, py: 500, label: 'в коробке' },
+        { x: 1400, y: 600, w: 120, h: 100, ax: 1370, ay: 650, px: 1460, py: 650, label: 'в коробке' },
+        { x: 200, y: 700, w: 170, h: 120, ax: 170, ay: 760, px: 285, py: 760, label: 'в сундуке' },
+        { x: 1200, y: 700, w: 180, h: 260, ax: 1170, ay: 830, px: 1290, py: 830, label: 'в шкафу' },
+        { x: 1000, y: 900, w: 120, h: 100, ax: 970, ay: 950, px: 1060, py: 950, label: 'в коробке' }
+      ],
+      spawn: { x: 250, y: 1040 },
+      exit: { x: 1520, y: 1040, w: 100, h: 70, label: 'люк' },
+      enemies: [
+        {
+          type: 'cat', name: 'Мурка', x: 600, y: 320, speed: 150, sight: 235, wakeAfter: 2, sleep: true,
+          patrol: [[600, 320], [900, 320], [1100, 400], [900, 600], [600, 620], [450, 450]],
+          phrases: { alert: 'Мяу!', lost: 'Мрр?', catch: 'Мурка догнала!' }
+        },
+        {
+          type: 'mom', name: 'Мама', x: 950, y: 620, speed: 150, sight: 285, startDelay: 4,
+          patrol: [[950, 620], [650, 650], [500, 600], [800, 600], [1150, 600]],
+          phrases: { alert: 'Хома! Что ты делаешь на чердаке?!', lost: 'Опять этот чердак...', catch: 'Мама догнала!' }
+        },
+        {
+          type: 'vacuum', name: 'Робот-пылесос', x: 1300, y: 1050, speed: 122, sight: 255, fov: 1.1, activateAfter: 3,
+          patrol: [[1300, 1050], [900, 1050], [700, 1050], [500, 1050], [900, 800], [1300, 580]],
+          phrases: { alert: 'Вжжж!', lost: 'Пип-пип?', catch: 'Робот засосал хвостик!' }
+        }
+      ],
+      intro: {
+        desc: 'На чердаке пахнет старыми книгами и пылью. Здесь можно найти сокровища, разбудить Мурку и устроить пыльный переполох. Главное — не застрять под коробкой!',
+        goals: ['Устрой 6 шалостей', 'Собери 3 семечка', 'Найди люк']
+      }
+    },
+
+    {
+      id: 7,
+      place: 'ДВОР',
+      name: 'Огородный переполох',
+      short: 'Грядки, морковка и солнце',
+      art: '🥕',
+      cardColor: '#d4edba',
+      theme: 'garden',
+      world: { w: 1800, h: 1200 },
+      floor: {
+        base: '#80b65f',
+        zones: [
+          { x: 36, y: 36, w: 1728, h: 1128, style: 'grass', tone: '#91c86d' },
+          { x: 720, y: 36, w: 320, h: 1128, style: 'stone', tone: '#e2cf9f' }
+        ]
+      },
+      walls: [
+        { x: 0, y: 0, w: 1800, h: 36 },
+        { x: 0, y: 1164, w: 1800, h: 36 },
+        { x: 0, y: 0, w: 36, h: 1200 },
+        { x: 1764, y: 0, w: 36, h: 1200 }
+      ],
+      decor: [
+        { type: 'window', x: 500, y: 0, w: 180, h: 36, night: false },
+        { type: 'poster', x: 1320, y: 38, w: 100, h: 54, text: 'САД' }
+      ],
+      labels: [
+        { text: 'САД', x: 100, y: 520, size: 30, alpha: 0.15 }
+      ],
+      lights: [
+        { x: 500, y: 500, r: 440 },
+        { x: 1300, y: 620, r: 430 }
+      ],
+      furniture: [
+        { kind: 'tree', x: 100, y: 100, w: 200, h: 200, color: '#5f9f55' },
+        { kind: 'tree', x: 1380, y: 900, w: 190, h: 180, color: '#619e56' },
+        { kind: 'gardenBed', x: 400, y: 140, w: 340, h: 140, color: '#9b6d46', crop: 'carrot' },
+        { kind: 'gardenBed', x: 1120, y: 140, w: 340, h: 140, color: '#9b6d46', crop: 'carrot' },
+        { kind: 'gardenBed', x: 400, y: 760, w: 340, h: 140, color: '#9b6d46', crop: 'cabbage' },
+        { kind: 'gardenBed', x: 1120, y: 760, w: 340, h: 140, color: '#9b6d46', crop: 'flower' },
+        { kind: 'bench', x: 800, y: 520, w: 220, h: 80, color: '#b9855a' },
+        { kind: 'plant', x: 1500, y: 480, w: 80, h: 90, color: '#75b985' },
+        { kind: 'plant', x: 160, y: 850, w: 80, h: 90, color: '#75b985' },
+        { kind: 'plant', x: 850, y: 950, w: 80, h: 90, color: '#75b985' },
+        { kind: 'box', x: 200, y: 600, w: 120, h: 100, color: '#c9a678' },
+        { kind: 'box', x: 1300, y: 600, w: 120, h: 100, color: '#c29a70' },
+        { kind: 'box', x: 900, y: 800, w: 120, h: 100, color: '#c7a27a' }
+      ],
+      tasks: [
+        { type: 'carrot', x: 560, y: 320, gx: 560, gy: 250, label: 'Морковка' },
+        { type: 'carrot', x: 1280, y: 320, gx: 1280, gy: 250, label: 'Ещё морковка' },
+        { type: 'plantTask', x: 1180, y: 560, gx: 1180, gy: 510, label: 'Солнечный цветок' },
+        { type: 'wateringCan', x: 1500, y: 650, gx: 1500, gy: 650, label: 'Лейка' },
+        { type: 'ball', x: 900, y: 650, gx: 900, gy: 650, label: 'Мячик для сада' },
+        { type: 'shoes', x: 250, y: 960, gx: 250, gy: 960, label: 'Садовые сапоги' }
+      ],
+      seeds: [{ x: 350, y: 450 }, { x: 1000, y: 720 }, { x: 1600, y: 650 }],
+      words: [
+        { en: 'garden', ru: 'сад', emoji: '🌳', x: 1150, y: 990, sentence: 'This is a garden.', sentenceRu: 'Это сад.' },
+        { en: 'carrot', ru: 'морковка', emoji: '🥕', x: 750, y: 400, sentence: 'This is a carrot.', sentenceRu: 'Это морковка.' }
+      ],
+      hides: [
+        { x: 200, y: 600, w: 120, h: 100, ax: 170, ay: 650, px: 260, py: 650, label: 'в коробке' },
+        { x: 1300, y: 600, w: 120, h: 100, ax: 1270, ay: 650, px: 1360, py: 650, label: 'в коробке' },
+        { x: 900, y: 800, w: 120, h: 100, ax: 870, ay: 850, px: 960, py: 850, label: 'в коробке' },
+        { x: 800, y: 520, w: 220, h: 80, ax: 800, ay: 640, px: 900, py: 560, label: 'под скамейкой' }
+      ],
+      spawn: { x: 200, y: 1050 },
+      exit: { x: 1600, y: 650, w: 100, h: 70, label: 'калитка' },
+      enemies: [
+        {
+          type: 'mom', name: 'Мама', x: 1100, y: 1000, speed: 150, sight: 285, startDelay: 2,
+          patrol: [[1100, 1000], [850, 1000], [700, 720], [900, 650], [1100, 600], [1450, 650], [1400, 1000]],
+          phrases: { alert: 'Хома! Кто разрешил копать грядки?!', lost: 'Где этот огородник?', catch: 'Мама догнала!' }
+        },
+        {
+          type: 'cat', name: 'Мурка', x: 1000, y: 350, speed: 150, sight: 235, wakeAfter: 2, sleep: true,
+          patrol: [[1000, 350], [900, 450], [700, 500], [600, 650], [900, 700]],
+          phrases: { alert: 'Мяу!', lost: 'Мрр?', catch: 'Мурка догнала!' }
+        }
+      ],
+      intro: {
+        desc: 'Солнце светит, грядки созрели, а Хома уже придумал, как устроить огородный переполох. Морковка, цветы и лейка — всё под прицелом!',
+        goals: ['Устрой 6 шалостей', 'Собери 3 семечка', 'Доберись до калитки']
+      }
+    },
+
+    {
+      id: 8,
+      place: 'ГАРАЖ',
+      name: 'Гаражные приключения',
+      short: 'Машина, шины и гаражный финал',
+      art: '🚗',
+      cardColor: '#e0e4e8',
+      theme: 'garage',
+      world: { w: 1800, h: 1200 },
+      floor: {
+        base: '#8d9297',
+        zones: [
+          { x: 36, y: 36, w: 1728, h: 1128, style: 'concrete', tone: '#a7abb0' }
+        ]
+      },
+      walls: [
+        { x: 0, y: 0, w: 1800, h: 36 },
+        { x: 0, y: 1164, w: 1800, h: 36 },
+        { x: 0, y: 0, w: 36, h: 1200 },
+        { x: 1764, y: 0, w: 36, h: 1200 }
+      ],
+      decor: [
+        { type: 'window', x: 1100, y: 0, w: 140, h: 36, night: true },
+        { type: 'poster', x: 520, y: 38, w: 100, h: 54, text: 'ГАРАЖ' }
+      ],
+      labels: [
+        { text: 'ГАРАЖ', x: 90, y: 340, size: 30, alpha: 0.16 }
+      ],
+      lights: [
+        { x: 500, y: 450, r: 390 },
+        { x: 1300, y: 620, r: 370 }
+      ],
+      furniture: [
+        { kind: 'car', x: 1050, y: 160, w: 430, h: 230, color: '#6f9fc2' },
+        { kind: 'workbench', x: 100, y: 120, w: 360, h: 120, color: '#a97750' },
+        { kind: 'tireStack', x: 600, y: 160, w: 140, h: 140 },
+        { kind: 'shelf', x: 80, y: 450, w: 90, h: 300, color: '#a97750' },
+        { kind: 'box', x: 300, y: 700, w: 140, h: 110, color: '#c7a17a' },
+        { kind: 'box', x: 800, y: 850, w: 130, h: 100, color: '#bfa07b' },
+        { kind: 'box', x: 1350, y: 750, w: 120, h: 100, color: '#c7a17a' },
+        { kind: 'box', x: 1550, y: 500, w: 120, h: 100, color: '#b8926c' },
+        { kind: 'bench', x: 1450, y: 880, w: 200, h: 80, color: '#9b7a5d' },
+        { kind: 'tireStack', x: 620, y: 930, w: 140, h: 140 }
+      ],
+      tasks: [
+        { type: 'tire', x: 620, y: 440, gx: 620, gy: 300, label: 'Шины' },
+        { type: 'tool', x: 280, y: 360, gx: 280, gy: 360, label: 'Инструменты' },
+        { type: 'blocks', x: 900, y: 450, gx: 900, gy: 450, label: 'Банки с краской' },
+        { type: 'ball', x: 900, y: 650, gx: 900, gy: 650, label: 'Мяч механика' },
+        { type: 'books', x: 1500, y: 600, gx: 1500, gy: 600, label: 'Инструкции' },
+        { type: 'plush', x: 1620, y: 950, gx: 1620, gy: 950, label: 'Плюшевый домкрат' }
+      ],
+      seeds: [{ x: 450, y: 800 }, { x: 1100, y: 700 }, { x: 1600, y: 650 }],
+      words: [
+        { en: 'garage', ru: 'гараж', emoji: '🏠', x: 1200, y: 900, sentence: 'This is a garage.', sentenceRu: 'Это гараж.' },
+        { en: 'car', ru: 'машина', emoji: '🚗', x: 1250, y: 450, sentence: 'This is a car.', sentenceRu: 'Это машина.' }
+      ],
+      hides: [
+        { x: 300, y: 700, w: 140, h: 110, ax: 270, ay: 750, px: 370, py: 755, label: 'в коробке' },
+        { x: 800, y: 850, w: 130, h: 100, ax: 770, ay: 900, px: 865, py: 900, label: 'в коробке' },
+        { x: 1350, y: 750, w: 120, h: 100, ax: 1320, ay: 800, px: 1410, py: 800, label: 'в коробке' },
+        { x: 1550, y: 500, w: 120, h: 100, ax: 1520, ay: 550, px: 1610, py: 550, label: 'в коробке' }
+      ],
+      spawn: { x: 200, y: 1060 },
+      exit: { x: 1620, y: 1040, w: 100, h: 70, label: 'выйти во двор' },
+      enemies: [
+        {
+          type: 'mom', name: 'Мама', x: 1000, y: 950, speed: 150, sight: 285, startDelay: 2,
+          patrol: [[1000, 950], [700, 950], [500, 750], [700, 500], [1000, 500], [1450, 600], [1400, 950]],
+          phrases: { alert: 'Хома! Ты что делаешь в гараже?!', lost: 'Куда пропал механик?', catch: 'Мама догнала!' }
+        },
+        {
+          type: 'vacuum', name: 'Робот-пылесос', x: 700, y: 400, speed: 122, sight: 240, fov: 1.05, activateAfter: 2,
+          patrol: [[700, 400], [400, 400], [500, 650], [900, 600], [1200, 500], [1500, 800]],
+          phrases: { alert: 'Вжжж!', lost: 'Пип-пип?', catch: 'Робот засосал хвостик!' }
+        }
+      ],
+      intro: {
+        desc: 'Гараж — настоящая мастерская приключений. Здесь пахнет краской, шинами и приключениями. Устрой финальный бардак и выберись во двор!',
+        goals: ['Устрой 6 шалостей', 'Собери 3 семечка', 'Выйди во двор']
       }
     }
   ];
